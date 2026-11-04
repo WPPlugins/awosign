@@ -1,0 +1,415 @@
+#awosign-root {
+  font-family:Arial,Helvetica,sans-serif;
+  color-scheme:dark;
+  --brand:#172e49;
+  --accent:#e7b52e
+}
+#awosign-root * {
+  box-sizing:border-box
+}
+#awosign-root {
+  margin:0;
+  background:#09131f;
+  color:#eaf2fc
+}
+#awosign-root header {
+  background:#172b43;
+  padding:18px 26px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap
+}
+#awosign-root header h1 {
+  margin:0;
+  font-size:25px
+}
+#awosign-root header small {
+  color:#b8c8dc
+}
+#awosign-root main {
+  padding:22px;
+  display:grid;
+  grid-template-columns:minmax(290px,390px) minmax(0,1fr);
+  gap:20px
+}
+#awosign-root .panel {
+  background:#182a3e;
+  border:1px solid #304963;
+  border-radius:14px;
+  padding:22px
+}
+#awosign-root h2 {
+  font-size:18px;
+  margin:0 0 17px
+}
+#awosign-root h3 {
+  font-size:14px;
+  margin:18px 0 9px
+}
+#awosign-root label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin:12px 0 5px
+}
+#awosign-root input,#awosign-root select,#awosign-root textarea {
+  width:100%;
+  border:1px solid #47617a;
+  border-radius:7px;
+  background:#102032;
+  color:#fff;
+  padding:10px;
+  font:inherit;
+  font-size:13px
+}
+#awosign-root input[type=color] {
+  height:40px;
+  padding:3px
+}
+#awosign-root input[type=checkbox] {
+  width:auto;
+  accent-color:#e7b52e
+}
+#awosign-root input[type=file] {
+  font-size:12px
+}
+#awosign-root .two {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px
+}
+#awosign-root .social {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px
+}
+#awosign-root .social label {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  margin:0;
+  background:#102032;
+  border-radius:7px;
+  padding:9px
+}
+#awosign-root .tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px
+}
+#awosign-root button {
+  border:1px solid #54708e;
+  background:#25486d;
+  color:white;
+  padding:10px 13px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold
+}
+#awosign-root button.active {
+  background:#e7b52e;
+  color:#102032;
+  border-color:#e7b52e
+}
+#awosign-root .stage {
+  background:#101e2e;
+  border:1px dashed #4c6680;
+  border-radius:12px;
+  padding:24px;
+  overflow:auto
+}
+#awosign-root .stage h3 {
+  margin:0 0 13px;
+  color:#c8d9ee
+}
+#awosign-root .signature {
+  background:white;
+  color:#15263c;
+  width:600px;
+  max-width:100%;
+  padding:18px;
+  border-radius:2px;
+  font-family:Arial,sans-serif
+}
+#awosign-root .sigrow {
+  display:flex;
+  align-items:center;
+  gap:20px
+}
+#awosign-root .siglogo {
+  width:170px;
+  min-width:170px;
+  text-align:center
+}
+#awosign-root .siglogo img {
+  max-width:100%;
+  max-height:110px;
+  object-fit:contain
+}
+#awosign-root .siginfo {
+  border-left:2px solid var(--accent);
+  padding-left:17px;
+  line-height:1.55;
+  font-size:12px
+}
+#awosign-root .siginfo strong {
+  font-size:19px
+}
+#awosign-root .sigaddress {
+  font-size:11px;
+  margin-top:12px;
+  border-top:1px solid #ddd;
+  padding-top:9px
+}
+#awosign-root .cards {
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap
+}
+#awosign-root .cardwrap {
+  width:min(100%,460px)
+}
+#awosign-root .card {
+  aspect-ratio:85/55;
+  border-radius:9px;
+  overflow:hidden;
+  padding:24px;
+  position:relative
+}
+#awosign-root .front {
+  background:var(--brand);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  border-top:5px solid var(--accent)
+}
+#awosign-root .front img {
+  max-width:55%;
+  max-height:95px;
+  object-fit:contain
+}
+#awosign-root .front strong {
+  font-size:22px;
+  margin-top:12px
+}
+#awosign-root .back {
+  background:white;
+  color:#15263c;
+  border-left:6px solid var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px
+}
+#awosign-root .back .details {
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-size:12px;
+  line-height:1.6
+}
+#awosign-root .back strong {
+  font-size:20px
+}
+#awosign-root .qr {
+  background:white;
+  padding:5px;
+  border-radius:5px;
+  width:105px;
+  height:105px;
+  object-fit:contain;
+  flex-shrink:0
+}
+#awosign-root .socialicons {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+  margin-top:8px
+}
+#awosign-root .socialicons span {
+  background:var(--brand);
+  color:#fff;
+  font-size:10px;
+  padding:5px 7px;
+  border-radius:4px;
+  font-weight:bold
+}
+#awosign-root .digital {
+  width:540px;
+  max-width:100%;
+  background:var(--brand);
+  color:white;
+  border-top:5px solid var(--accent);
+  padding:24px;
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:310px
+}
+#awosign-root .digital img.logo {
+  width:100px;
+  max-height:70px;
+  object-fit:contain
+}
+#awosign-root .digital strong {
+  font-size:22px
+}
+#awosign-root .digital .details {
+  line-height:1.7;
+  font-size:13px;
+  overflow-wrap:anywhere
+}
+#awosign-root .hint {
+  font-size:12px;
+  color:#b9cee3;
+  margin-top:12px
+}
+#awosign-root .muted {
+  color:#91abc5;
+  font-size:12px
+}
+#awosign-root .hidden {
+  display:none!important
+}
+#awosign-root .buttons {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:15px
+}
+#awosign-root a {
+  color:inherit
+}
+#awosign-root.light {
+  background:#edf2f8;
+  color:#172e49;
+  color-scheme:light
+}
+#awosign-root.light .panel {
+  background:white;
+  border-color:#d2dfed
+}
+#awosign-root.light .stage {
+  background:#f3f6fa
+}
+#awosign-root.light input,#awosign-root.light select,#awosign-root.light textarea {
+  background:white;
+  color:#172e49;
+  border-color:#bdcad9
+}
+#awosign-root.light .social label {
+  background:#edf2f8
+}
+#awosign-root.light .stage h3 {
+  color:#243f5d
+}
+@media(max-width:950px) {
+  #awosign-root main {
+    grid-template-columns:1fr
+  }
+  #awosign-root .panel {
+    min-width:0
+  }
+}
+@media(max-width:560px) {
+  #awosign-root main {
+    padding:10px
+  }
+  #awosign-root .panel {
+    padding:14px
+  }
+  #awosign-root .stage {
+    padding:12px
+  }
+  #awosign-root .two {
+    grid-template-columns:1fr
+  }
+  #awosign-root .sigrow {
+    gap:8px
+  }
+  #awosign-root .siglogo {
+    width:32%;
+    min-width:0
+  }
+  #awosign-root .siginfo {
+    padding-left:9px;
+    font-size:10px
+  }
+  #awosign-root .siginfo strong {
+    font-size:15px
+  }
+  #awosign-root .card {
+    padding:15px
+  }
+  #awosign-root .back strong {
+    font-size:16px
+  }
+  #awosign-root .back .details {
+    font-size:10px
+  }
+  #awosign-root .qr {
+    width:80px;
+    height:80px
+  }
+  #awosign-root .digital {
+    padding:16px;
+    min-height:260px
+  }
+  #awosign-root .digital strong {
+    font-size:18px
+  }
+}
+
+
+#awosign-root {
+  margin:20px 20px 20px 0;
+  min-height:80vh
+}
+#awosign-root button:focus-visible,#awosign-root input:focus-visible {
+  outline:3px solid #e7b52e;
+  outline-offset:3px
+}
+#awosign-root .signature {
+  box-sizing:border-box
+}
+#awosign-root p {
+  font-size:13px
+}
+#awosign-root .privacy {
+  padding:12px 22px;
+  background:#102032;
+  color:#d7e4f5
+}
+#awosign-root h1,#awosign-root h2,#awosign-root h3 {
+  color:inherit
+}
+#awosign-root .siglogo div {
+  overflow-wrap:anywhere
+}
+@media(max-width:560px) {
+  #awosign-root .sigrow {
+    display:block
+  }
+  #awosign-root .siglogo {
+    width:100%;
+    text-align:left;
+    margin-bottom:12px
+  }
+  #awosign-root .siginfo {
+    border-left:0;
+    border-top:2px solid var(--accent);
+    padding:10px 0 0;
+    font-size:12px
+  }
+  #awosign-root .siginfo strong {
+    font-size:18px
+  }
+}
