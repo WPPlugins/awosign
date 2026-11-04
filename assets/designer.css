@@ -697,6 +697,138 @@ html:not(.dark):not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not(.wp
 #as-print-host .as-crop-bl-v { bottom: 0.5mm; left: 6mm; width: 0.2mm; height: 4mm; }
 #as-print-host .as-crop-br-v { bottom: 0.5mm; right: 6mm; width: 0.2mm; height: 4mm; }
 
+/* CR80 Vertical (54 x 86 mm) Staff ID Badge Studio */
+#awosign-root .as-cr80-card,
+#as-print-host .as-cr80-card {
+  width: 54mm;
+  height: 86mm;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 2.5mm;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  position: relative;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#awosign-root .as-cr80-card.show-crop-guide,
+#as-print-host .as-cr80-card.show-crop-guide {
+  outline: 0.25mm dashed #64748b;
+  border-radius: 0;
+}
+
+#awosign-root .as-cr80-slot,
+#as-print-host .as-cr80-slot {
+  width: 12mm;
+  height: 2.2mm;
+  background: #e2e8f0;
+  border-radius: 2mm;
+  margin: 0 auto 1.4mm;
+  border: 0.2mm solid #94a3b8;
+}
+
+#awosign-root .as-cr80-photo,
+#as-print-host .as-cr80-photo {
+  width: 22mm;
+  height: 22mm;
+  border-radius: 50%;
+  border: 0.8mm solid var(--accent, #e7b52e);
+  margin: 1.5mm auto;
+  background: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14pt;
+  color: var(--brand, #172e49);
+  overflow: hidden;
+}
+
+#awosign-root .as-cr80-photo img,
+#as-print-host .as-cr80-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#as-print-host .as-a4-badge-sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 12mm 10mm;
+  background: #ffffff;
+  display: grid;
+  grid-template-columns: repeat(3, 54mm);
+  grid-template-rows: repeat(3, 86mm);
+  gap: 5mm 8mm;
+  justify-content: center;
+  align-content: center;
+  box-sizing: border-box;
+  break-after: page;
+  page-break-after: always;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Company Invoice & Bank / IBAN Cards Studio */
+#awosign-root .as-bank-item-box {
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--as-input-border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+#awosign-root .as-billing-card,
+#as-print-host .as-billing-card {
+  width: 85mm;
+  height: 55mm;
+  box-sizing: border-box;
+  background: var(--brand, #172e49);
+  color: #ffffff;
+  border-top: 1.6mm solid var(--accent, #e7b52e);
+  padding: 4.2mm 4.8mm;
+  font-family: Arial, Helvetica, sans-serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+#awosign-root .as-billing-row,
+#as-print-host .as-billing-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  font-size: 6.4pt;
+  line-height: 1.32;
+  border-bottom: 0.15mm solid rgba(255, 255, 255, 0.12);
+  padding: 0.45mm 0;
+}
+
+#awosign-root .as-billing-row span:first-child,
+#as-print-host .as-billing-row span:first-child {
+  color: #b8c8dc;
+  flex-shrink: 0;
+}
+
+#awosign-root .as-billing-row strong,
+#as-print-host .as-billing-row strong {
+  text-align: right;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 980px) {
   #awosign-root main {
     grid-template-columns: 1fr;
@@ -745,7 +877,9 @@ html:not(.dark):not([data-theme="dark"]) body:not(.dark):not(.dark-mode):not(.wp
     page-break-after: auto;
   }
 
-  #as-print-host .card {
+  #as-print-host .card,
+  #as-print-host .as-cr80-card,
+  #as-print-host .as-billing-card {
     box-shadow: none !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

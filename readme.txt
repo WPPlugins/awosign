@@ -1,78 +1,70 @@
-=== AwoSign — Email Signature, Digital Contact Card & Printable Business Card Studio ===
+=== AwoSign — Email Signature, Business Card, Staff ID Badge & IBAN Billing Card Studio ===
 Contributors: awoscan
-Tags: email signature, business card, vcard, qr code, digital card
+Tags: email signature, vcard, business card, id badge, iban
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-HTML email signature generator, digital contact card with [awosign] shortcode, local vCard QR, and 600 DPI business card.
+Email signatures, digital vCard, 85x55mm business cards, CR80 staff ID badges, and company invoice & IBAN bank cards.
 
 == Description ==
-**AwoSign** turns your company logo and brand palette into a professional **HTML Email Signature**, an interactive **Digital Contact Card (`[awosign]`)**, and a **Two-Sided 85x55mm Printable Business Card** directly inside WordPress.
 
-100% free, self-contained, and privacy-first: no external QR APIs, no tracking, and no account required.
+**AwoSign 2.0** is an all-in-one corporate identity, staff credential, and billing card studio for WordPress. Enter your company branding and staff list once, and generate **5 professional outputs** directly inside `WP Admin -> AwoSign` with zero external API dependencies:
 
-= Key Features (English) =
-* **3 HTML Email Signature Templates:** Switch instantly between *Classic (Left Logo)*, *Compact (Horizontal Bar)*, and *Corporate Banner (with QR Code)* — built with inline table styles for Gmail, Outlook, Apple Mail, and Thunderbird.
-* **Multi-Staff Profile Management:** Manage up to 50 team members under a shared company brand identity and save directly to the WordPress database (`wp_options`) or export/import portable JSON backups.
-* **`[awosign]` Frontend Shortcode:** Embed interactive digital business cards on any page or post (`[awosign]` or `[awosign id="prof_1"]`) complete with live QR code, one-click **vCard 3.0 (`.vcf`)** download, and **WhatsApp Share**.
-* **Dual QR Code Engine (100% Offline):** Generate QR codes locally for either a **Website/Custom URL** or a full **vCard 3.0 Contact** (scan with phone camera to add directly to contacts).
-* **600 DPI Print-Shop PNG & A4 10-Up Print Engine:** Print single 85x55mm cards with 3mm bleed and corner crop marks, or print **A4 10-Up (2x5) front/back duplex sheets** (`10` to `100` cards) and export **600 DPI (`2150x1441 px`)** print-ready PNGs.
-* **Bilingual & Adaptive Theme:** Full **Turkish & English** interface with Automatic (System/Page), Light, and Dark mode support.
+* **1. Multi-Template HTML Email Signatures (600 px):** Switch between **Classic Left Logo**, **Modern Compact Bar**, and **Corporate Header Banner + QR** table layouts compatible with Gmail, Outlook, and Apple Mail.
+* **2. Digital Business Card & vCard 3.0 (`540 px` & `[awosign]`):** Share interactive digital contact cards with one-click `.vcf` contact download, high-resolution PNG export, and WhatsApp sharing.
+* **3. Printable Horizontal Business Cards (`85 × 55 mm` & A4 10-Up):** Export double-sided **300 PPI** or **600 DPI print-shop master PNGs** (with 3 mm bleed and corner crop marks), or print **10 cards per A4 sheet (`2×5` grid)**.
+* **4. Vertical CR80 Staff & Visitor ID Badges (`54 × 86 mm` & `[awobadge]`):** Design vertical PVC lanyard badges with staff portrait photo (or automatic initials avatar), department, staff ID number, blood type, role band (`STAFF / ENGINEER / EXECUTIVE / CONTRACTOR / VISITOR`), back-side QR code, HSE emergency contact, **CSV bulk staff import**, and **A4 9-up badge sheet printing**.
+* **5. Official Company Invoice & Bank / IBAN Cards (`[awocard]` & WooCommerce BACS):** Create official billing cards (Tax Office, Tax ID / VKN, MERSIS, KEP) and multi-currency Bank / IBAN / SWIFT cards with offline QR codes, one-click IBAN copy buttons, and optional automatic display on the **WooCommerce Bank Transfer (BACS)** thank-you page.
 
-= Başlıca Özellikler (Türkçe) =
-* **3 Kurumsal E-Posta İmzası Şablonu:** Klasik Sol Logo, Kompakt Yatay Bar ve QR Kodlu Kurumsal Banner şablonları (Gmail, Outlook, Apple Mail ve Thunderbird uyumlu tablo tabanlı HTML).
-* **Çoklu Personel Profili & WordPress Veritabanı Kaydı:** Tek kurumsal kimlik altında tüm ekip profillerini yönetin, WordPress Medya Kütüphanesinden logo seçin.
-* **`[awosign]` Ön Yüz Kısa Kodu:** Dijital kartvizitinizi QR kod, tek tıkla Rehbere Ekle (`.vcf`) ve WhatsApp paylaşım butonuyla sitenizin istediğiniz sayfasına yerleştirin.
-* **600 DPI Matbaa Baskı & A4 10'lu Kartvizit Dizgisi:** 85x55mm + 3mm taşma payı (bleed) ve kesim kroslarıyla tekli veya A4 sayfasına 10'lu (10–100 adet) çift yönlü kartvizit baskısı alın.
+= Shortcodes Included =
+
+* `[awosign id="prof_1"]` — Embeds the selected staff member's Digital Contact Card & vCard download button.
+* `[awobadge id="prof_1"]` (or `[awosign type="badge" id="prof_1"]`) — Embeds the vertical CR80 (`54 × 86 mm`) Front & Back Staff ID Badge.
+* `[awocard]` (or `[awosign type="billing"]`) — Embeds the Company Invoice Details Card and Bank / IBAN Cards with one-click copy buttons (`mode="all|invoice|bank"`).
+
+= Privacy & Offline Architecture =
+
+AwoSign makes **zero external HTTP requests**. QR codes are generated locally in the browser using the bundled MIT-licensed `qrcode-generator` library (`assets/qrcode.js`).
 
 == Installation ==
-1. Upload the `awosign` folder to `/wp-content/plugins/` or install directly via **Plugins > Add New** in WordPress.
-2. Activate **AwoSign**.
-3. Open **AwoSign** in the WordPress admin sidebar to design signatures and business cards, or place `[awosign]` on any page.
+
+1. Upload the `awosign` folder to `/wp-content/plugins/` or install directly via the WordPress Plugins screen.
+2. Activate **AwoSign** through the **Plugins** menu in WordPress.
+3. Open **AwoSign** in the WordPress admin sidebar to manage staff profiles, badges, bank IBAN accounts, and print layouts.
 
 == Frequently Asked Questions ==
-= Does AwoSign send any data to external servers or third-party QR APIs? =
-No. All QR codes, vCard files, HTML signatures, and 600 DPI PNG business cards are generated 100% locally inside your browser and WordPress site.
 
-= How do I display a digital business card on a public WordPress page? =
-Save your workspace in **AwoSign** and add the `[awosign]` shortcode (or `[awosign id="prof_1"]` for a specific team member) to any page, post, or widget.
+= Can I import multiple staff members at once for signatures and ID badges? =
+Yes. Use the **CSV Bulk Import** button in the top staff bar to import multiple staff profiles (`Name, Title, Department, StaffNo, BloodType, Role, Phone, Email`) in a single click.
 
-= Why does Gmail or Outlook block Base64 logos in email signatures? =
-Email clients often block inline `data:image/...` strings. Use the **WordPress Media Library Logo Picker** (`#logoUrl`) in AwoSign so your email signature uses a standard `https://...` image URL.
+= How do I display company invoice details and IBAN cards on my Contact or Payment page? =
+Paste `[awocard]` (or `[awosign type="billing"]`) into any page or post, or enable the **WooCommerce Bank Transfer (BACS)** checkbox in the editor to display your IBAN cards automatically after checkout.
+
+= Why does Gmail or Outlook hide Base64 logos in email signatures? =
+Email clients block inline `data:image/...` strings for security. Use the **Media Library Logo URL** button in AwoSign to select a public `https://` image URL from your WordPress Media Library.
 
 == Screenshots ==
-1. Multi-Template HTML Email Signature Studio (Classic, Compact & Banner with QR Code + Media Library Logo Picker).
-2. Interactive Digital Contact Card & `[awosign]` Frontend Shortcode with vCard (.VCF) download and WhatsApp sharing.
-3. 600 DPI Print-Shop PNG Exporter & A4 10-Up Duplex Printable Business Card Studio (85x55mm + 3mm bleed & crop marks).
 
-== Source code ==
-The plugin ships with human-readable JavaScript and CSS directly (no build or minification step required):
-* `assets/designer.js` — AwoSign studio, live previews, QR/vCard/PNG exporters, and AJAX persistence.
-* `assets/designer.css` — Scoped studio and print layout styles.
-* `assets/qrcode.js` — QR Code Generator 1.4.4 by Kazuhiko Arase (MIT License, see `assets/qrcode-LICENSE.txt`).
+1. All-in-one studio editor with multi-staff selector, CSV bulk import, WP Media Library logo picker, and live email signature preview.
+2. Digital business card (540 px) with vCard 3.0 QR code, VCF download, and WhatsApp sharing.
+3. Print-shop studio with 85×55 mm cards, vertical CR80 (54×86 mm) staff ID badges, and company IBAN cards.
 
 == Changelog ==
+
+= 2.0.0 =
+* Major All-in-One Corporate Identity Upgrade: Integrated **AwoBadge** (Vertical CR80 `54 × 86 mm` Staff & Visitor ID Badge Studio with portrait photo, blood type, staff ID, role band, CSV bulk staff import, and A4 multi-badge printing) and **AwoCard** (Official Company Invoice & Multi-Currency Bank / IBAN Cards with one-click copy and WooCommerce BACS thank-you page integration).
+* Added `[awobadge]` and `[awocard]` shortcodes alongside `[awosign]`.
+
 = 1.3.0 =
-* Added 3 email signature layout templates (`classic` Left Logo, `compact` Horizontal Bar, and `banner` Corporate Header with QR).
-* Added WordPress Media Library Logo URL support (`#logoUrl` + `wp.media` picker) for full Gmail/Outlook compatibility.
-* Added one-click WhatsApp card sharing button in the digital card view and `[awosign]` frontend shortcode.
-
-= 1.2.0 =
-* Added multi-staff profile management under a shared company brand identity.
-* Added WordPress database storage (`wp_options` via `awosign_workspace_data_v1`) protected by `manage_options` capability and AJAX nonce, plus `uninstall.php` cleanup.
-* Added `[awosign]` frontend shortcode to embed interactive digital business cards with QR and VCF download.
-
-= 1.1.0 =
-* Added popup-free in-page `@media print` engine (`#as-print-host`) with A4 10-up (2x5) front/back duplex duplication and 600 DPI Print-Shop PNG export (2150x1441 px with 3 mm bleed and corner crop marks).
-* Added QR Code mode selector: Website/Custom URL or vCard 3.0 Contact QR.
-* Added Automatic (System/Page Day-Night), Light, and Dark theme selector.
+* Added multi-staff profile manager with WordPress database persistence (`wp_options` via Nonce-verified AJAX).
+* Added `[awosign id="prof_1"]` frontend shortcode for embedding interactive digital contact cards.
+* Added 3 email signature templates (Classic Left Logo, Modern Compact Bar, Corporate Header Banner + QR).
+* Added WordPress Media Library public URL logo selector for Gmail and Outlook compatibility.
+* Added 600 DPI print-shop master PNG export with 3 mm bleed and corner crop marks, plus A4 10-up (`2×5`) sheet printing.
 
 = 1.0.1 =
-* Provide readable designer JavaScript and CSS directly and document the bundled source files.
-
-= 1.0.0 =
-* Initial WordPress release of the AwoSign studio.
+* Initial release on WordPress.org.

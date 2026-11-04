@@ -4,8 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <div id="awosign-root" data-theme="auto">
     <header>
         <div>
-            <h1>AwoSign <span style="color:#e7b52e">Free 1.3.0</span> — Kurumsal Kimlik, Çoklu İmza Şablonu &amp; Matbaa Stüdyosu</h1>
-            <small data-tr="3 E-posta imza şablonu · Medya Kütüphanesi URL logosu · Çoklu personel · WhatsApp paylaşım · A4 10'lu &amp; 600 DPI matbaa kartviziti" data-en="3 Email signature templates · Media Library URL logo · Multi-staff · WhatsApp share · A4 10-up &amp; 600 DPI print-shop card">3 E-posta imza şablonu · Medya Kütüphanesi URL logosu · Çoklu personel · WhatsApp paylaşım · A4 10'lu &amp; 600 DPI matbaa kartviziti</small>
+            <h1>AwoSign <span style="color:#e7b52e">2.0.0</span> — Kurumsal Kimlik, İmza, Kartvizit, Yaka Kartı &amp; IBAN Stüdyosu</h1>
+            <small data-tr="3 E-posta imzası · Dijital vCard · 85×55 mm kartvizit · 54×86 mm CR80 personel yaka kartı (CSV destekli) · Şirket fatura &amp; banka/IBAN kartları" data-en="3 Email signatures · Digital vCard · 85×55 mm business card · 54×86 mm CR80 staff ID badge (CSV import) · Company invoice &amp; bank/IBAN cards">3 E-posta imzası · Dijital vCard · 85×55 mm kartvizit · 54×86 mm CR80 personel yaka kartı (CSV destekli) · Şirket fatura &amp; banka/IBAN kartları</small>
         </div>
         <div class="two" style="min-width:290px">
             <div>
@@ -36,11 +36,18 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <select id="profileSelect"></select>
                 <div class="buttons" style="margin-top:10px">
                     <button type="button" id="addProfile" data-tr="➕ Yeni Personel" data-en="➕ New Staff">➕ Yeni Personel</button>
-                    <button type="button" id="deleteProfile" data-tr="🗑️ Profili Sil" data-en="🗑️ Delete Profile">🗑️ Profili Sil</button>
+                    <button type="button" id="deleteProfile" data-tr="🗑️ Sil" data-en="🗑️ Delete">🗑️ Sil</button>
+                    <label for="csvStaffImport" class="as-file-btn" data-tr="📥 CSV Toplu Yükle" data-en="📥 CSV Bulk Import">📥 CSV Toplu Yükle</label>
+                    <input id="csvStaffImport" type="file" accept=".csv,text/csv" class="hidden">
                     <button type="button" id="saveWpDb" class="as-btn-primary" data-tr="💾 WordPress'e Kaydet" data-en="💾 Save to WordPress">💾 WordPress'e Kaydet</button>
                 </div>
                 <div class="as-shortcode-box">
-                    <label for="shortcodeDisplay" data-tr="Sayfa / Yazı Kısa Kodu (Shortcode)" data-en="Page / Post Shortcode">Sayfa / Yazı Kısa Kodu (Shortcode)</label>
+                    <label for="shortcodeTypeSelect" data-tr="Sayfa / Yazı Kısa Kodu (Shortcode Türü)" data-en="Page / Post Shortcode Type">Sayfa / Yazı Kısa Kodu (Shortcode Türü)</label>
+                    <select id="shortcodeTypeSelect" style="margin-bottom:6px">
+                        <option value="card" data-tr="📇 Dijital Personel Kartviziti — [awosign]" data-en="📇 Digital Staff Card — [awosign]">📇 Dijital Personel Kartviziti — [awosign]</option>
+                        <option value="badge" data-tr="🪪 Dikey CR80 Personel Yaka Kartı — [awobadge]" data-en="🪪 Vertical CR80 Staff ID Badge — [awobadge]">🪪 Dikey CR80 Personel Yaka Kartı — [awobadge]</option>
+                        <option value="billing" data-tr="🏦 Şirket Fatura &amp; Banka IBAN Kartları — [awocard]" data-en="🏦 Company Invoice &amp; Bank IBAN Cards — [awocard]">🏦 Şirket Fatura &amp; Banka IBAN Kartları — [awocard]</option>
+                    </select>
                     <div class="as-shortcode-row">
                         <input id="shortcodeDisplay" readonly value='[awosign id="prof_1"]'>
                         <button type="button" id="copyShortcode" data-tr="📋 Kopyala" data-en="📋 Copy">📋 Kopyala</button>
@@ -48,7 +55,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </div>
             </div>
 
-            <h2 data-tr="🏢 Ortak Kurumsal Kimlik (Tüm Personeller)" data-en="🏢 Shared Brand Identity (All Staff)" style="margin-top:18px">🏢 Ortak Kurumsal Kimlik (Tüm Personeller)</h2>
+            <h2 data-tr="🏢 Ortak Kurumsal Kimlik (Tüm Kartlar)" data-en="🏢 Shared Brand Identity (All Cards)" style="margin-top:18px">🏢 Ortak Kurumsal Kimlik (Tüm Kartlar)</h2>
             <label data-tr="Şirket logosu dosyası (Baskı / PNG için)" data-en="Company logo file (For Print / PNG)">Şirket logosu dosyası (Baskı / PNG için)</label>
             <div class="as-logo-row">
                 <input id="logoFile" type="file" accept="image/png,image/jpeg">
@@ -69,23 +76,63 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     <input type="color" id="accent" value="#e7b52e">
                 </div>
             </div>
-            <label data-tr="Şirket adı" data-en="Company name">Şirket adı</label>
-            <input id="company" value="Example Studio">
+            <label data-tr="Şirket / Kurum Unvanı" data-en="Company / Legal Name">Şirket / Kurum Unvanı</label>
+            <input id="company" value="Example Studio A.Ş.">
             <label data-tr="Web sitesi" data-en="Website">Web sitesi</label>
             <input id="website" value="https://example.com">
-            <label data-tr="Adres" data-en="Address">Adres</label>
-            <textarea id="address" rows="2">123 Example Street, Istanbul, TR</textarea>
+            <label data-tr="Adres (Merkez / Fatura Adresi)" data-en="Address (HQ / Billing Address)">Adres (Merkez / Fatura Adresi)</label>
+            <textarea id="address" rows="2">123 Example Street, Levent, Istanbul, TR</textarea>
 
-            <h2 data-tr="👤 Seçili Personel Bilgileri" data-en="👤 Selected Staff Details" style="margin-top:18px">👤 Seçili Personel Bilgileri</h2>
+            <h2 data-tr="👤 Seçili Personel &amp; Yaka Kartı Bilgileri" data-en="👤 Selected Staff &amp; ID Badge Details" style="margin-top:18px">👤 Seçili Personel &amp; Yaka Kartı Bilgileri</h2>
             <div class="two">
                 <div>
                     <label data-tr="Ad soyad" data-en="Full name">Ad soyad</label>
                     <input id="person" value="Alex Morgan">
                 </div>
                 <div>
-                    <label data-tr="Unvan" data-en="Job title">Unvan</label>
+                    <label data-tr="Unvan / Görev" data-en="Job title">Unvan / Görev</label>
                     <input id="job" value="Creative Director">
                 </div>
+            </div>
+            <div class="two">
+                <div>
+                    <label data-tr="Departman / Birim (Yaka Kartı)" data-en="Department / Unit (ID Badge)">Departman / Birim (Yaka Kartı)</label>
+                    <input id="department" value="Tasarım &amp; Mühendislik">
+                </div>
+                <div>
+                    <label data-tr="Sicil / Kart No (Yaka Kartı)" data-en="Staff / Badge ID No">Sicil / Kart No (Yaka Kartı)</label>
+                    <input id="staffNo" value="PER-2026-001">
+                </div>
+            </div>
+            <div class="two">
+                <div>
+                    <label for="blood" data-tr="Kan Grubu (Yaka Kartı)" data-en="Blood Type (ID Badge)">Kan Grubu (Yaka Kartı)</label>
+                    <select id="blood">
+                        <option value="A Rh (+)">A Rh (+)</option>
+                        <option value="A Rh (-)">A Rh (-)</option>
+                        <option value="B Rh (+)">B Rh (+)</option>
+                        <option value="B Rh (-)">B Rh (-)</option>
+                        <option value="AB Rh (+)">AB Rh (+)</option>
+                        <option value="AB Rh (-)">AB Rh (-)</option>
+                        <option value="0 Rh (+)">0 Rh (+)</option>
+                        <option value="0 Rh (-)">0 Rh (-)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="roleBadge" data-tr="Yetki Şeridi (Yaka Kartı)" data-en="Role Band (ID Badge)">Yetki Şeridi (Yaka Kartı)</label>
+                    <select id="roleBadge">
+                        <option value="PERSONEL" data-tr="PERSONEL" data-en="STAFF">PERSONEL</option>
+                        <option value="YETKİLİ / MÜHENDİS" data-tr="YETKİLİ / MÜHENDİS" data-en="ENGINEER / AUTHORIZED">YETKİLİ / MÜHENDİS</option>
+                        <option value="YÖNETİCİ" data-tr="YÖNETİCİ" data-en="EXECUTIVE">YÖNETİCİ</option>
+                        <option value="TAŞERON / EKİP" data-tr="TAŞERON / EKİP" data-en="CONTRACTOR">TAŞERON / EKİP</option>
+                        <option value="ZİYARETÇİ" data-tr="ZİYARETÇİ" data-en="VISITOR">ZİYARETÇİ</option>
+                    </select>
+                </div>
+            </div>
+            <label for="staffPhotoFile" data-tr="Personel Vesikalık Fotoğrafı (Yaka Kartı için — Boşsa Baş Harf Avatar)" data-en="Staff Portrait Photo (For ID Badge — Initials if empty)">Personel Vesikalık Fotoğrafı (Yaka Kartı için — Boşsa Baş Harf Avatar)</label>
+            <div class="as-logo-row">
+                <input id="staffPhotoFile" type="file" accept="image/png,image/jpeg">
+                <button type="button" id="clearStaffPhoto" data-tr="✕ Fotoğrafı Kaldır" data-en="✕ Clear Photo">✕ Fotoğrafı Kaldır</button>
             </div>
             <div class="two">
                 <div>
@@ -110,22 +157,85 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     <input id="qrUrl" placeholder="https://...">
                 </div>
             </div>
+            <div class="two">
+                <div>
+                    <label for="emergency" data-tr="Acil Durum / İSG Tel (Yaka Kartı Arka Yüz)" data-en="Emergency / HSE Phone (Badge Back)">Acil Durum / İSG Tel (Yaka Kartı Arka Yüz)</label>
+                    <input id="emergency" value="+90 212 444 0 112 (İSG &amp; Güvenlik)">
+                </div>
+                <div>
+                    <label for="badgeRules" data-tr="Yaka Kartı İade Notu (Arka Yüz)" data-en="Badge Return Rules (Back)">Yaka Kartı İade Notu (Arka Yüz)</label>
+                    <input id="badgeRules" value="Bu kimlik kartı kurum mülkiyetindedir. Bulunduğunda güvenlik birimine teslim ediniz.">
+                </div>
+            </div>
+
             <h3 data-tr="Gösterilecek sosyal medya ikonları" data-en="Social icons to display">Gösterilecek sosyal medya ikonları</h3>
             <div class="social" id="socials"></div>
-            <p class="hint" data-tr="Tüm personeller aynı şirket logosu ve renklerini paylaşır. Sosyal bağlantılar seçili personele özeldir." data-en="All staff members share the company logo and color palette. Social links belong to the selected staff profile.">Tüm personeller aynı şirket logosu ve renklerini paylaşır. Sosyal bağlantılar seçili personele özeldir.</p>
             <div id="socialInputs"></div>
+
+            <div class="as-staff-bar" style="margin-top:20px">
+                <div class="as-staff-header">
+                    <h2 data-tr="🏦 Fatura Künyesi &amp; Banka / IBAN Hesapları" data-en="🏦 Invoice Details &amp; Bank / IBAN Accounts">🏦 Fatura Künyesi &amp; Banka / IBAN Hesapları</h2>
+                    <span class="as-badge" id="bankCountBadge">2 Banka</span>
+                </div>
+                <div class="two">
+                    <div>
+                        <label for="taxOffice" data-tr="Vergi Dairesi" data-en="Tax Office">Vergi Dairesi</label>
+                        <input id="taxOffice" value="Büyük Mükellefler V.D.">
+                    </div>
+                    <div>
+                        <label for="taxId" data-tr="Vergi No / VKN / TCKN" data-en="Tax ID / Reg. Number">Vergi No / VKN / TCKN</label>
+                        <input id="taxId" value="1234567890">
+                    </div>
+                </div>
+                <div class="two">
+                    <div>
+                        <label for="mersis" data-tr="MERSİS / Ticaret Sicil No" data-en="MERSIS / Trade Reg. No">MERSİS / Ticaret Sicil No</label>
+                        <input id="mersis" value="0123456789000015">
+                    </div>
+                    <div>
+                        <label for="kep" data-tr="KEP / E-Fatura Adresi" data-en="KEP / E-Invoice Address">KEP / E-Fatura Adresi</label>
+                        <input id="kep" value="ornek@hs01.kep.tr">
+                    </div>
+                </div>
+                <div class="two">
+                    <div>
+                        <label for="billingPhone" data-tr="Muhasebe Telefonu" data-en="Accounting Phone">Muhasebe Telefonu</label>
+                        <input id="billingPhone" value="+90 212 555 00 00">
+                    </div>
+                    <div>
+                        <label for="billingEmail" data-tr="Muhasebe E-postası" data-en="Accounting Email">Muhasebe E-postası</label>
+                        <input id="billingEmail" value="muhasebe@example.com">
+                    </div>
+                </div>
+                <label class="as-inline-toggle" style="margin-top:10px">
+                    <input type="checkbox" id="wooBacsEnabled">
+                    <span data-tr="🛒 WooCommerce 'Banka Havalesi / EFT' sipariş sonu sayfasında otomatik göster" data-en="🛒 Auto-display on WooCommerce Bank Transfer (BACS) thank-you page">🛒 WooCommerce 'Banka Havalesi / EFT' sipariş sonu sayfasında otomatik göster</span>
+                </label>
+
+                <h3 data-tr="💳 Banka / IBAN Hesap Listesi" data-en="💳 Bank / IBAN Account List" style="margin-top:12px">💳 Banka / IBAN Hesap Listesi</h3>
+                <div id="bankAccountsList"></div>
+                <div class="buttons" style="margin-top:8px">
+                    <button type="button" id="addBankAccount" data-tr="➕ Yeni Banka / IBAN Ekle" data-en="➕ Add Bank / IBAN">➕ Yeni Banka / IBAN Ekle</button>
+                </div>
+            </div>
+
             <div class="buttons">
-                <button type="button" id="saveProject" data-tr="📦 Tüm Profilleri İndir (JSON)" data-en="📦 Export All Profiles (JSON)">📦 Tüm Profilleri İndir (JSON)</button>
+                <button type="button" id="saveProject" data-tr="📦 Tüm Çalışma Alanını İndir (JSON)" data-en="📦 Export Workspace (JSON)">📦 Tüm Çalışma Alanını İndir (JSON)</button>
                 <label for="loadProject" class="as-file-btn" data-tr="📂 JSON Yükle" data-en="📂 Import JSON">📂 JSON Yükle</label>
                 <input id="loadProject" type="file" accept="application/json,.json" class="hidden">
             </div>
         </section>
+
         <section class="panel">
             <div class="tabs">
-                <button class="active" data-tab="Signature" data-tr="E-posta imzası" data-en="Email signature">E-posta imzası</button>
-                <button data-tab="Digital" data-tr="Dijital kartvizit" data-en="Digital card">Dijital kartvizit</button>
-                <button data-tab="Print" data-tr="Baskı &amp; Çoğaltma (İki Yüz)" data-en="Print &amp; Duplication (Two Sides)">Baskı &amp; Çoğaltma (İki Yüz)</button>
+                <button class="active" data-tab="Signature" data-tr="✉️ E-posta İmzası" data-en="✉️ Email Signature">✉️ E-posta İmzası</button>
+                <button data-tab="Digital" data-tr="📇 Dijital Kartvizit" data-en="📇 Digital Card">📇 Dijital Kartvizit</button>
+                <button data-tab="Print" data-tr="🖨️ Kartvizit Baskı (85×55)" data-en="🖨️ Business Card (85×55)">🖨️ Kartvizit Baskı (85×55)</button>
+                <button data-tab="Badge" data-tr="🪪 Yaka Kartı (54×86 CR80)" data-en="🪪 Staff ID Badge (54×86)">🪪 Yaka Kartı (54×86 CR80)</button>
+                <button data-tab="Billing" data-tr="🏦 Fatura &amp; IBAN Kartları" data-en="🏦 Invoice &amp; IBAN Cards">🏦 Fatura &amp; IBAN Kartları</button>
             </div>
+
+            <!-- TAB 1: EMAIL SIGNATURE -->
             <div id="viewSignature" class="stage">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
                     <h3 style="margin:0" data-tr="E-posta imzası — 600 px" data-en="Email signature — 600 px">E-posta imzası — 600 px</h3>
@@ -143,6 +253,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     <button id="downloadSig" data-tr="📄 HTML İndir" data-en="📄 Download HTML">📄 HTML İndir</button>
                 </div>
             </div>
+
+            <!-- TAB 2: DIGITAL BUSINESS CARD -->
             <div id="viewDigital" class="stage hidden">
                 <h3 data-tr="Dijital kartvizit — 540 px" data-en="Digital business card — 540 px">Dijital kartvizit — 540 px</h3>
                 <div id="digital" class="digital"></div>
@@ -152,6 +264,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     <button id="shareWhatsapp" class="as-btn-primary" data-tr="💬 WhatsApp ile Paylaş" data-en="💬 Share via WhatsApp">💬 WhatsApp ile Paylaş</button>
                 </div>
             </div>
+
+            <!-- TAB 3: HORIZONTAL 85x55mm BUSINESS CARD PRINT -->
             <div id="viewPrint" class="stage hidden">
                 <h3 data-tr="Baskı kartviziti — 85 × 55 mm ön ve arka yüz" data-en="Print business card — 85 × 55 mm front and back">Baskı kartviziti — 85 × 55 mm ön ve arka yüz</h3>
                 <div class="cards">
@@ -200,10 +314,73 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                         <button id="vcf2" class="btn-secondary" data-tr="📇 VCF İndir" data-en="📇 Download VCF">📇 VCF İndir</button>
                     </div>
                 </div>
-                <p class="hint" data-tr="Baskı İpucu: Yazdırma penceresinde 'Kenar Boşlukları: Yok / Sıfır', 'Ölçek: %100' ve 'Arka Plan Grafikleri: Açık' seçin. Çift yönlü A4 baskıda yazıcınızın 'Uzun Kenardan Çevir (Flip on Long Edge)' ayarını kullanın." data-en="Print Tip: Select 'Margins: None', 'Scale: 100%', and 'Background graphics: On' in the print dialog. For duplex A4 printing, use 'Flip on Long Edge'.">Baskı İpucu: Yazdırma penceresinde 'Kenar Boşlukları: Yok / Sıfır', 'Ölçek: %100' ve 'Arka Plan Grafikleri: Açık' seçin. Çift yönlü A4 baskıda yazıcınızın 'Uzun Kenardan Çevir (Flip on Long Edge)' ayarını kullanın.</p>
             </div>
+
+            <!-- TAB 4: VERTICAL CR80 (54x86mm) STAFF ID BADGE STUDIO -->
+            <div id="viewBadge" class="stage hidden">
+                <h3 data-tr="Dikey CR80 Personel &amp; Ziyaretçi Yaka Kartı — 54 × 86 mm Ön ve Arka Yüz" data-en="Vertical CR80 Staff &amp; Visitor ID Badge — 54 × 86 mm Front and Back">Dikey CR80 Personel &amp; Ziyaretçi Yaka Kartı — 54 × 86 mm Ön ve Arka Yüz</h3>
+                <div class="cards" style="justify-content:center">
+                    <div class="cardwrap" style="align-items:center">
+                        <h3 data-tr="ÖN YÜZ (54 × 86 mm CR80)" data-en="FRONT (54 × 86 mm CR80)">ÖN YÜZ (54 × 86 mm CR80)</h3>
+                        <div id="badgeFront" class="as-cr80-card"></div>
+                    </div>
+                    <div class="cardwrap" style="align-items:center">
+                        <h3 data-tr="ARKA YÜZ (54 × 86 mm CR80)" data-en="BACK (54 × 86 mm CR80)">ARKA YÜZ (54 × 86 mm CR80)</h3>
+                        <div id="badgeBack" class="as-cr80-card"></div>
+                    </div>
+                </div>
+                <div class="as-print-panel">
+                    <h4 data-tr="🪪 Yaka Kartı Baskı &amp; A4 8'li Çoklu Dizilim Ayarları" data-en="🪪 ID Badge Print &amp; A4 8-Up Multi-Sheet Settings">🪪 Yaka Kartı Baskı &amp; A4 8'li Çoklu Dizilim Ayarları</h4>
+                    <div class="as-print-grid">
+                        <div>
+                            <label for="badgePrintLayout" data-tr="Yaka Kartı Baskı Düzeni" data-en="Badge Print Layout">Yaka Kartı Baskı Düzeni</label>
+                            <select id="badgePrintLayout">
+                                <option value="a4_8up_all" data-tr="A4 8'li Tüm Personel Listesi — Her Personeli A4'e Diz (4×2 Dikey)" data-en="A4 8-Up All Staff Roster — Fill Sheet with Staff (4×2 Vertical)">A4 8'li Tüm Personel Listesi — Her Personeli A4'e Diz (4×2 Dikey)</option>
+                                <option value="a4_8up_current" data-tr="A4 8'li Seçili Personel — Aktif Karttan 8 Adet Çoğalt" data-en="A4 8-Up Current Staff — 8 Copies of Selected Badge">A4 8'li Seçili Personel — Aktif Karttan 8 Adet Çoğalt</option>
+                                <option value="single_cr80" data-tr="Tekil PVC Yaka Kartı — Ön + Arka Yan Yana (54×86 mm)" data-en="Single PVC ID Badge — Front + Back Side-by-Side (54×86 mm)">Tekil PVC Yaka Kartı — Ön + Arka Yan Yana (54×86 mm)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="badgeCropMarks" data-tr="Kesim Kılavuz Çizgileri" data-en="Cut Guide Lines">Kesim Kılavuz Çizgileri</label>
+                            <select id="badgeCropMarks">
+                                <option value="1" data-tr="Göster (Giyotin / Makas Kılavuzu)" data-en="Show (Cut Guide)">Göster (Giyotin / Makas Kılavuzu)</option>
+                                <option value="0" data-tr="Gizle" data-en="Hide">Gizle</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="buttons">
+                        <button type="button" id="printBadgesBtn" data-tr="🖨️ Yaka Kartlarını Yazdır / PDF Kaydet" data-en="🖨️ Print ID Badges / Save PDF">🖨️ Yaka Kartlarını Yazdır / PDF Kaydet</button>
+                        <button type="button" id="downloadBadge600Png" class="as-btn-accent" data-tr="📐 600 DPI Kroslu PVC Kalıp PNG" data-en="📐 600 DPI Print-Shop PVC PNG">📐 600 DPI Kroslu PVC Kalıp PNG</button>
+                        <button type="button" id="downloadBadge300Png" class="btn-secondary" data-tr="🖼️ 300 PPI Standart Yaka Kartı PNG" data-en="🖼️ 300 PPI Standard Badge PNG">🖼️ 300 PPI Standart Yaka Kartı PNG</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: COMPANY INVOICE & BANK / IBAN CARDS STUDIO -->
+            <div id="viewBilling" class="stage hidden">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                    <h3 style="margin:0" data-tr="Şirket Resmi Fatura Künyesi &amp; Banka / IBAN Hesap Kartları (85 × 55 mm)" data-en="Official Company Invoice &amp; Bank / IBAN Cards (85 × 55 mm)">Şirket Resmi Fatura Künyesi &amp; Banka / IBAN Hesap Kartları (85 × 55 mm)</h3>
+                    <div style="min-width:230px;">
+                        <select id="billingFilterMode" aria-label="Kart görünüm filtresi">
+                            <option value="all" data-tr="Tüm Kartlar (Fatura + Bankalar)" data-en="All Cards (Invoice + Banks)">Tüm Kartlar (Fatura + Bankalar)</option>
+                            <option value="invoice" data-tr="Yalnız Fatura Künye Kartı" data-en="Invoice Card Only">Yalnız Fatura Künye Kartı</option>
+                            <option value="bank" data-tr="Yalnız Banka / IBAN Kartları" data-en="Bank / IBAN Cards Only">Yalnız Banka / IBAN Kartları</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="billingCardsGrid" class="cards"></div>
+                <div class="as-print-panel">
+                    <h4 data-tr="🏦 Fatura &amp; IBAN Kartları Paylaşım ve A4 10'lu Baskı" data-en="🏦 Invoice &amp; IBAN Cards Sharing and A4 10-Up Print">🏦 Fatura &amp; IBAN Kartları Paylaşım ve A4 10'lu Baskı</h4>
+                    <div class="buttons">
+                        <button type="button" id="printBillingA4Btn" data-tr="🖨️ A4'te 10'lu Fatura/IBAN Kartviziti Yazdır (PDF)" data-en="🖨️ Print 10-Up Invoice/IBAN Cards on A4 (PDF)">🖨️ A4'te 10'lu Fatura/IBAN Kartviziti Yazdır (PDF)</button>
+                        <button type="button" id="copyAllBillingTextBtn" class="as-btn-accent" data-tr="📋 Tüm Fatura &amp; IBAN Bilgilerini Metin Olarak Kopyala" data-en="📋 Copy All Invoice &amp; IBAN Details as Text">📋 Tüm Fatura &amp; IBAN Bilgilerini Metin Olarak Kopyala</button>
+                        <button type="button" id="shareBillingWhatsappBtn" class="as-btn-primary" data-tr="💬 Fatura &amp; IBAN Bilgilerini WhatsApp'tan Gönder" data-en="💬 Share Invoice &amp; IBAN via WhatsApp">💬 Fatura &amp; IBAN Bilgilerini WhatsApp'tan Gönder</button>
+                    </div>
+                </div>
+            </div>
+
             <p id="as-status" class="as-status" role="status" aria-live="polite"></p>
-            <p class="muted" data-tr="QR kodları cihazınızda üretilir. E-posta imzalarında Gmail/Outlook uyumluluğu için 'Logo URL' alanına medya kütüphanesi adresinizi ekleyebilirsiniz." data-en="QR codes are generated on your device. For Gmail/Outlook signature compatibility, provide a public Media Library URL in the 'Logo URL' field.">QR kodları cihazınızda üretilir. E-posta imzalarında Gmail/Outlook uyumluluğu için 'Logo URL' alanına medya kütüphanesi adresinizi ekleyebilirsiniz.</p>
+            <p class="muted" data-tr="QR kodları cihazınızda çevrimdışı üretilir. [awosign], [awobadge] ve [awocard] kısa kodlarının tamamı bu eklenti tarafından otomatik desteklenir." data-en="QR codes are generated offline on your device. All [awosign], [awobadge], and [awocard] shortcodes are natively supported by this plugin.">QR kodları cihazınızda çevrimdışı üretilir. [awosign], [awobadge] ve [awocard] kısa kodlarının tamamı bu eklenti tarafından otomatik desteklenir.</p>
         </section>
     </main>
     <p class="privacy" data-tr="Ücretsiz · Hesap veya API anahtarı gerekmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur." data-en="Free · No account or API key required · Data is stored only on your own WordPress site or exported JSON file.">Ücretsiz · Hesap veya API anahtarı gerekmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur.</p>

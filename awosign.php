@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: AwoSign
- * Description: Free workspace for multi-template email signatures, digital contact cards, multi-staff profiles, [awosign] shortcode, and 600 DPI printable business cards.
- * Version: 1.3.0
+ * Description: All-in-one corporate identity studio: multi-template email signatures, digital vCard cards, 85x55mm business cards, CR80 vertical staff ID badges, and company invoice & IBAN bank cards with WooCommerce BACS support.
+ * Version: 2.0.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: AwoSign
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AWOSIGN_VERSION', '1.3.0' );
+define( 'AWOSIGN_VERSION', '2.0.0' );
 define( 'AWOSIGN_OPTION_KEY', 'awosign_workspace_data_v1' );
 
 /**
@@ -33,52 +33,111 @@ function awosign_get_wp_site_logo_url() {
 }
 
 /**
- * Default workspace state structure.
+ * Format an IBAN into 4-character groups for display.
+ *
+ * @param string $iban Raw IBAN string.
+ * @return string
+ */
+function awosign_format_iban_display( $iban ) {
+    $cleaned = strtoupper( preg_replace( '/\s+/', '', (string) $iban ) );
+    if ( '' === $cleaned ) {
+        return '';
+    }
+    return trim( chunk_split( $cleaned, 4, ' ' ) );
+}
+
+/**
+ * Default workspace state structure (v4: Signatures + Cards + CR80 Staff Badges + Invoice/IBAN Cards).
  */
 function awosign_get_default_workspace() {
     $site_name = get_bloginfo( 'name' );
     $site_url  = home_url( '/' );
+    $comp_name = $site_name ? $site_name : 'Example Studio A.Ş.';
     return array(
-        'version'         => 3,
+        'version'         => 4,
         'activeProfileId' => 'prof_1',
         'brand'           => array(
-            'company'     => $site_name ? $site_name : 'Example Studio',
-            'brand'       => '#172e49',
-            'accent'      => '#e7b52e',
-            'website'     => $site_url ? $site_url : 'https://example.com',
-            'address'     => '123 Example Street, Istanbul, TR',
-            'logo'        => '',
-            'logoUrl'     => awosign_get_wp_site_logo_url(),
-            'sigTemplate' => 'classic',
-            'language'    => 'tr',
-            'theme'       => 'auto',
+            'company'        => $comp_name,
+            'brand'          => '#172e49',
+            'accent'         => '#e7b52e',
+            'website'        => $site_url ? $site_url : 'https://example.com',
+            'address'        => '123 Example Street, Levent, Istanbul, TR',
+            'logo'           => '',
+            'logoUrl'        => awosign_get_wp_site_logo_url(),
+            'sigTemplate'    => 'classic',
+            'language'       => 'tr',
+            'theme'          => 'auto',
+            // Badge (CR80 54x86mm) shared back-side fields
+            'emergency'      => '+90 212 444 0 112 (İSG & Güvenlik)',
+            'badgeRules'     => 'Bu kimlik kartı kurum mülkiyetindedir. Görev süresince görünür şekilde taşınması zorunludur. Bulunduğunda lütfen güvenlik birimine teslim ediniz.',
+            // Billing & Invoice (AwoCard) shared fields
+            'taxOffice'      => 'Büyük Mükellefler V.D.',
+            'taxId'          => '1234567890',
+            'mersis'         => '0123456789000015',
+            'kep'            => 'ornek@hs01.kep.tr',
+            'billingPhone'   => '+90 212 555 00 00',
+            'billingEmail'   => 'muhasebe@example.com',
+            'wooBacsEnabled' => false,
         ),
         'profiles'        => array(
             array(
-                'id'      => 'prof_1',
-                'person'  => 'Alex Morgan',
-                'job'     => 'Creative Director',
-                'phone'   => '+90 555 123 4567',
-                'email'   => 'alex@example.com',
-                'qrMode'  => 'url',
-                'qrUrl'   => '',
-                'social'  => array(
+                'id'         => 'prof_1',
+                'person'     => 'Alex Morgan',
+                'job'        => 'Creative Director',
+                'department' => 'Tasarım & Mühendislik',
+                'staffNo'    => 'PER-2026-001',
+                'blood'      => 'A Rh (+)',
+                'roleBadge'  => 'YETKİLİ / MÜHENDİS',
+                'photo'      => '',
+                'phone'      => '+90 555 123 4567',
+                'email'      => 'alex@example.com',
+                'qrMode'     => 'url',
+                'qrUrl'      => '',
+                'social'     => array(
                     'LinkedIn'  => array( 'enabled' => true, 'value' => 'example' ),
                     'Instagram' => array( 'enabled' => true, 'value' => 'example' ),
                     'Facebook'  => array( 'enabled' => true, 'value' => 'example' ),
                 ),
             ),
         ),
+        'banks'           => array(
+            array(
+                'id'       => 'bank_1',
+                'holder'   => $comp_name,
+                'bank'     => 'Garanti BBVA',
+                'branch'   => 'Levent Ticari (0412)',
+                'iban'     => 'TR330006100519786457841326',
+                'currency' => 'TRY',
+                'swift'    => 'TGBATRISXXX',
+            ),
+            array(
+                'id'       => 'bank_2',
+                'holder'   => $comp_name,
+                'bank'     => 'Türkiye İş Bankası',
+                'branch'   => 'Maslak Kurumsal (1205)',
+                'iban'     => 'TR640006400000212050012345',
+                'currency' => 'EUR',
+                'swift'    => 'ISBKTRISXXX',
+            ),
+        ),
     );
 }
 
 /**
- * Retrieve saved workspace or defaults.
+ * Retrieve saved workspace merged with v4 defaults for seamless upgrades.
  */
 function awosign_get_workspace() {
-    $saved = get_option( AWOSIGN_OPTION_KEY, null );
+    $defaults = awosign_get_default_workspace();
+    $saved    = get_option( AWOSIGN_OPTION_KEY, null );
     if ( ! is_array( $saved ) || empty( $saved['profiles'] ) || ! is_array( $saved['profiles'] ) ) {
-        return awosign_get_default_workspace();
+        return $defaults;
+    }
+    $saved['brand'] = array_merge( $defaults['brand'], isset( $saved['brand'] ) && is_array( $saved['brand'] ) ? $saved['brand'] : array() );
+    if ( empty( $saved['banks'] ) || ! is_array( $saved['banks'] ) ) {
+        $saved['banks'] = $defaults['banks'];
+    }
+    foreach ( $saved['profiles'] as $idx => $p ) {
+        $saved['profiles'][ $idx ] = array_merge( $defaults['profiles'][0], is_array( $p ) ? $p : array() );
     }
     return $saved;
 }
@@ -137,6 +196,26 @@ function awosign_render_page() {
 }
 
 /**
+ * Sanitize a data URL or HTTP URL image field.
+ *
+ * @param string $raw Raw image string.
+ * @return string
+ */
+function awosign_sanitize_image_field( $raw ) {
+    $raw = (string) $raw;
+    if ( '' === $raw ) {
+        return '';
+    }
+    if ( preg_match( '/^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-zA-Z0-9+\/=]+$/', $raw ) && strlen( $raw ) < 3500000 ) {
+        return $raw;
+    }
+    if ( filter_var( $raw, FILTER_VALIDATE_URL ) ) {
+        return esc_url_raw( $raw );
+    }
+    return '';
+}
+
+/**
  * Sanitize and Save Workspace via AJAX (manage_options + Nonce protected).
  */
 function awosign_ajax_save_workspace() {
@@ -155,33 +234,34 @@ function awosign_ajax_save_workspace() {
     $brand_color  = isset( $brand_in['brand'] ) && preg_match( '/^#[0-9a-fA-F]{6}$/', $brand_in['brand'] ) ? $brand_in['brand'] : '#172e49';
     $accent_color = isset( $brand_in['accent'] ) && preg_match( '/^#[0-9a-fA-F]{6}$/', $brand_in['accent'] ) ? $brand_in['accent'] : '#e7b52e';
 
-    $logo_raw   = isset( $brand_in['logo'] ) ? (string) $brand_in['logo'] : '';
-    $logo_clean = '';
-    if ( preg_match( '/^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-zA-Z0-9+\/=]+$/', $logo_raw ) && strlen( $logo_raw ) < 4500000 ) {
-        $logo_clean = $logo_raw;
-    } elseif ( filter_var( $logo_raw, FILTER_VALIDATE_URL ) ) {
-        $logo_clean = esc_url_raw( $logo_raw );
-    }
-
     $sig_tpl = isset( $brand_in['sigTemplate'] ) && in_array( $brand_in['sigTemplate'], array( 'classic', 'compact', 'banner' ), true )
         ? $brand_in['sigTemplate']
         : 'classic';
 
     $clean_brand = array(
-        'company'     => sanitize_text_field( isset( $brand_in['company'] ) ? $brand_in['company'] : '' ),
-        'brand'       => $brand_color,
-        'accent'      => $accent_color,
-        'website'     => esc_url_raw( isset( $brand_in['website'] ) ? $brand_in['website'] : '' ),
-        'address'     => sanitize_textarea_field( isset( $brand_in['address'] ) ? $brand_in['address'] : '' ),
-        'logo'        => $logo_clean,
-        'logoUrl'     => esc_url_raw( isset( $brand_in['logoUrl'] ) ? $brand_in['logoUrl'] : '' ),
-        'sigTemplate' => $sig_tpl,
-        'language'    => ( isset( $brand_in['language'] ) && 'en' === $brand_in['language'] ) ? 'en' : 'tr',
-        'theme'       => ( isset( $brand_in['theme'] ) && in_array( $brand_in['theme'], array( 'auto', 'dark', 'light' ), true ) ) ? $brand_in['theme'] : 'auto',
+        'company'        => sanitize_text_field( isset( $brand_in['company'] ) ? $brand_in['company'] : '' ),
+        'brand'          => $brand_color,
+        'accent'         => $accent_color,
+        'website'        => esc_url_raw( isset( $brand_in['website'] ) ? $brand_in['website'] : '' ),
+        'address'        => sanitize_textarea_field( isset( $brand_in['address'] ) ? $brand_in['address'] : '' ),
+        'logo'           => awosign_sanitize_image_field( isset( $brand_in['logo'] ) ? $brand_in['logo'] : '' ),
+        'logoUrl'        => esc_url_raw( isset( $brand_in['logoUrl'] ) ? $brand_in['logoUrl'] : '' ),
+        'sigTemplate'    => $sig_tpl,
+        'language'       => ( isset( $brand_in['language'] ) && 'en' === $brand_in['language'] ) ? 'en' : 'tr',
+        'theme'          => ( isset( $brand_in['theme'] ) && in_array( $brand_in['theme'], array( 'auto', 'dark', 'light' ), true ) ) ? $brand_in['theme'] : 'auto',
+        'emergency'      => sanitize_text_field( isset( $brand_in['emergency'] ) ? $brand_in['emergency'] : '' ),
+        'badgeRules'     => sanitize_textarea_field( isset( $brand_in['badgeRules'] ) ? $brand_in['badgeRules'] : '' ),
+        'taxOffice'      => sanitize_text_field( isset( $brand_in['taxOffice'] ) ? $brand_in['taxOffice'] : '' ),
+        'taxId'          => sanitize_text_field( isset( $brand_in['taxId'] ) ? $brand_in['taxId'] : '' ),
+        'mersis'         => sanitize_text_field( isset( $brand_in['mersis'] ) ? $brand_in['mersis'] : '' ),
+        'kep'            => sanitize_text_field( isset( $brand_in['kep'] ) ? $brand_in['kep'] : '' ),
+        'billingPhone'   => sanitize_text_field( isset( $brand_in['billingPhone'] ) ? $brand_in['billingPhone'] : '' ),
+        'billingEmail'   => sanitize_email( isset( $brand_in['billingEmail'] ) ? $brand_in['billingEmail'] : '' ),
+        'wooBacsEnabled' => ! empty( $brand_in['wooBacsEnabled'] ),
     );
 
     $clean_profiles = array();
-    foreach ( array_slice( $decoded['profiles'], 0, 50 ) as $idx => $p ) {
+    foreach ( array_slice( $decoded['profiles'], 0, 150 ) as $idx => $p ) {
         if ( ! is_array( $p ) ) {
             continue;
         }
@@ -201,14 +281,19 @@ function awosign_ajax_save_workspace() {
             }
         }
         $clean_profiles[] = array(
-            'id'     => $pid,
-            'person' => sanitize_text_field( isset( $p['person'] ) ? $p['person'] : '' ),
-            'job'    => sanitize_text_field( isset( $p['job'] ) ? $p['job'] : '' ),
-            'phone'  => sanitize_text_field( isset( $p['phone'] ) ? $p['phone'] : '' ),
-            'email'  => sanitize_email( isset( $p['email'] ) ? $p['email'] : '' ),
-            'qrMode' => ( isset( $p['qrMode'] ) && 'vcard' === $p['qrMode'] ) ? 'vcard' : 'url',
-            'qrUrl'  => esc_url_raw( isset( $p['qrUrl'] ) ? $p['qrUrl'] : '' ),
-            'social' => $clean_social,
+            'id'         => $pid,
+            'person'     => sanitize_text_field( isset( $p['person'] ) ? $p['person'] : '' ),
+            'job'        => sanitize_text_field( isset( $p['job'] ) ? $p['job'] : '' ),
+            'department' => sanitize_text_field( isset( $p['department'] ) ? $p['department'] : '' ),
+            'staffNo'    => sanitize_text_field( isset( $p['staffNo'] ) ? $p['staffNo'] : '' ),
+            'blood'      => sanitize_text_field( isset( $p['blood'] ) ? $p['blood'] : 'A Rh (+)' ),
+            'roleBadge'  => sanitize_text_field( isset( $p['roleBadge'] ) ? $p['roleBadge'] : 'PERSONEL' ),
+            'photo'      => awosign_sanitize_image_field( isset( $p['photo'] ) ? $p['photo'] : '' ),
+            'phone'      => sanitize_text_field( isset( $p['phone'] ) ? $p['phone'] : '' ),
+            'email'      => sanitize_email( isset( $p['email'] ) ? $p['email'] : '' ),
+            'qrMode'     => ( isset( $p['qrMode'] ) && 'vcard' === $p['qrMode'] ) ? 'vcard' : 'url',
+            'qrUrl'      => esc_url_raw( isset( $p['qrUrl'] ) ? $p['qrUrl'] : '' ),
+            'social'     => $clean_social,
         );
     }
 
@@ -216,13 +301,31 @@ function awosign_ajax_save_workspace() {
         $clean_profiles = awosign_get_default_workspace()['profiles'];
     }
 
+    $clean_banks = array();
+    $banks_in    = isset( $decoded['banks'] ) && is_array( $decoded['banks'] ) ? array_slice( $decoded['banks'], 0, 20 ) : array();
+    foreach ( $banks_in as $b_idx => $b_item ) {
+        if ( ! is_array( $b_item ) ) {
+            continue;
+        }
+        $clean_banks[] = array(
+            'id'       => sanitize_text_field( isset( $b_item['id'] ) ? $b_item['id'] : 'bank_' . ( $b_idx + 1 ) ),
+            'holder'   => sanitize_text_field( isset( $b_item['holder'] ) ? $b_item['holder'] : '' ),
+            'bank'     => sanitize_text_field( isset( $b_item['bank'] ) ? $b_item['bank'] : '' ),
+            'branch'   => sanitize_text_field( isset( $b_item['branch'] ) ? $b_item['branch'] : '' ),
+            'iban'     => sanitize_text_field( isset( $b_item['iban'] ) ? $b_item['iban'] : '' ),
+            'currency' => sanitize_text_field( isset( $b_item['currency'] ) ? $b_item['currency'] : 'TRY' ),
+            'swift'    => sanitize_text_field( isset( $b_item['swift'] ) ? $b_item['swift'] : '' ),
+        );
+    }
+
     $active_id = isset( $decoded['activeProfileId'] ) ? preg_replace( '/[^a-zA-Z0-9_-]/', '', (string) $decoded['activeProfileId'] ) : $clean_profiles[0]['id'];
 
     $to_save = array(
-        'version'         => 3,
+        'version'         => 4,
         'activeProfileId' => $active_id,
         'brand'           => $clean_brand,
         'profiles'        => $clean_profiles,
+        'banks'           => $clean_banks,
         'updatedAt'       => current_time( 'mysql' ),
     );
 
@@ -230,7 +333,7 @@ function awosign_ajax_save_workspace() {
 
     wp_send_json_success(
         array(
-            'message'   => 'AwoSign profilleri WordPress veritabanına kaydedildi.',
+            'message'   => 'AwoSign çalışma alanı WordPress veritabanına kaydedildi.',
             'workspace' => $to_save,
         )
     );
@@ -238,12 +341,260 @@ function awosign_ajax_save_workspace() {
 add_action( 'wp_ajax_awosign_save_workspace', 'awosign_ajax_save_workspace' );
 
 /**
- * Frontend Shortcode: [awosign id="prof_1" theme="auto"]
+ * Render CR80 Vertical Staff ID Badge via Shortcode ([awosign type="badge" id="prof_1"] or [awobadge]).
+ *
+ * @param array<string, mixed> $profile Selected staff profile.
+ * @param array<string, mixed> $brand   Brand configuration.
+ * @return string
+ */
+function awosign_render_badge_shortcode_html( $profile, $brand ) {
+    $company      = isset( $brand['company'] ) ? $brand['company'] : '';
+    $brand_color  = isset( $brand['brand'] ) ? $brand['brand'] : '#172e49';
+    $accent_color = isset( $brand['accent'] ) ? $brand['accent'] : '#e7b52e';
+    $logo         = ! empty( $brand['logoUrl'] ) ? $brand['logoUrl'] : ( isset( $brand['logo'] ) ? $brand['logo'] : '' );
+    $emergency    = isset( $brand['emergency'] ) ? $brand['emergency'] : '';
+    $rules        = isset( $brand['badgeRules'] ) ? $brand['badgeRules'] : '';
+
+    $person     = isset( $profile['person'] ) ? $profile['person'] : '';
+    $job        = isset( $profile['job'] ) ? $profile['job'] : '';
+    $department = isset( $profile['department'] ) ? $profile['department'] : '';
+    $staff_no   = isset( $profile['staffNo'] ) ? $profile['staffNo'] : 'PER-001';
+    $blood      = isset( $profile['blood'] ) ? $profile['blood'] : 'A Rh (+)';
+    $role_badge = isset( $profile['roleBadge'] ) ? $profile['roleBadge'] : 'PERSONEL';
+    $phone      = isset( $profile['phone'] ) ? $profile['phone'] : '';
+    $photo      = isset( $profile['photo'] ) ? $profile['photo'] : '';
+
+    $words    = preg_split( '/\s+/', trim( $person ) );
+    $initials = '';
+    if ( is_array( $words ) ) {
+        foreach ( array_slice( $words, 0, 2 ) as $w ) {
+            $initials .= mb_strtoupper( mb_substr( $w, 0, 1 ) );
+        }
+    }
+    if ( '' === $initials ) {
+        $initials = 'AS';
+    }
+
+    $qr_payload = 'ID:' . $staff_no . ' | ' . $person . ' | ' . $job . ' | ' . $company . ' | KAN:' . $blood . ' | TEL:' . $phone;
+    $uid        = 'awosign-badge-' . wp_unique_id();
+
+    ob_start();
+    ?>
+    <div id="<?php echo esc_attr( $uid ); ?>" class="awosign-sc-badge-wrap" style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:18px auto;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;">
+        <div class="as-cr80-card" style="width:54mm;height:86mm;background:#fff;color:#0f172a;border-radius:3mm;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,0.18);display:flex;flex-direction:column;justify-content:space-between;text-align:center;border:1px solid #cbd5e1;">
+            <div style="background:<?php echo esc_attr( $brand_color ); ?>;color:#fff;padding:2.5mm 3mm 2mm;border-bottom:1.2mm solid <?php echo esc_attr( $accent_color ); ?>;">
+                <div style="width:12mm;height:2.2mm;background:#e2e8f0;border-radius:2mm;margin:0 auto 1.5mm;"></div>
+                <?php if ( $logo ) : ?>
+                    <img src="<?php echo esc_attr( $logo ); ?>" alt="<?php echo esc_attr( $company ); ?>" style="max-height:7mm;max-width:32mm;object-fit:contain;display:block;margin:1mm auto;">
+                <?php endif; ?>
+                <div style="font-size:7.5pt;font-weight:800;letter-spacing:0.3px;"><?php echo esc_html( $company ); ?></div>
+            </div>
+            <div style="padding:1mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+                <div style="width:22mm;height:22mm;border-radius:50%;border:0.8mm solid <?php echo esc_attr( $accent_color ); ?>;background:#e2e8f0;color:<?php echo esc_attr( $brand_color ); ?>;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14pt;overflow:hidden;margin-bottom:2mm;">
+                    <?php if ( $photo ) : ?>
+                        <img src="<?php echo esc_attr( $photo ); ?>" alt="<?php echo esc_attr( $person ); ?>" style="width:100%;height:100%;object-fit:cover;">
+                    <?php else : ?>
+                        <span><?php echo esc_html( $initials ); ?></span>
+                    <?php endif; ?>
+                </div>
+                <div style="font-size:11pt;font-weight:800;color:#0f172a;line-height:1.15;"><?php echo esc_html( $person ); ?></div>
+                <div style="font-size:7.5pt;font-weight:700;color:#334155;margin-top:0.8mm;"><?php echo esc_html( $job ); ?></div>
+                <div style="font-size:6.8pt;color:#64748b;margin-top:0.5mm;"><?php echo esc_html( $department ); ?></div>
+                <div style="display:flex;gap:1.5mm;margin-top:2mm;font-size:6.4pt;font-weight:700;flex-wrap:wrap;justify-content:center;">
+                    <span style="background:#f1f5f9;border:0.2mm solid #cbd5e1;padding:0.7mm 1.5mm;border-radius:1mm;">ID: <?php echo esc_html( $staff_no ); ?></span>
+                    <span style="background:#fee2e2;color:#991b1b;border:0.2mm solid #fca5a5;padding:0.7mm 1.5mm;border-radius:1mm;">🩸 <?php echo esc_html( $blood ); ?></span>
+                </div>
+            </div>
+            <div style="background:<?php echo esc_attr( $accent_color ); ?>;color:#0f172a;font-weight:800;font-size:7.5pt;padding:1.6mm;letter-spacing:0.6px;text-transform:uppercase;">
+                <?php echo esc_html( $role_badge ); ?>
+            </div>
+        </div>
+
+        <div class="as-cr80-card" style="width:54mm;height:86mm;background:#fff;color:#0f172a;border-radius:3mm;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,0.18);display:flex;flex-direction:column;justify-content:space-between;text-align:center;border:1px solid #cbd5e1;">
+            <div style="background:<?php echo esc_attr( $brand_color ); ?>;color:#fff;padding:2.5mm;border-bottom:1.2mm solid <?php echo esc_attr( $accent_color ); ?>;">
+                <div style="width:12mm;height:2.2mm;background:#e2e8f0;border-radius:2mm;margin:0 auto 1.5mm;"></div>
+                <div style="font-size:7pt;font-weight:800;">KURUMSAL KİMLİK &amp; GİRİŞ KARTI</div>
+            </div>
+            <div style="padding:2.5mm 3.5mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+                <div class="awosign-sc-qr" data-qr="<?php echo esc_attr( $qr_payload ); ?>" style="width:20mm;height:20mm;display:flex;align-items:center;justify-content:center;"></div>
+                <div style="width:100%;text-align:left;font-size:6.4pt;background:#f8fafc;border:0.2mm solid #cbd5e1;border-radius:1.2mm;padding:1.8mm;line-height:1.35;">
+                    <div><b>Tel:</b> <?php echo esc_html( $phone ? $phone : '-' ); ?></div>
+                    <div><b>Kan Grubu:</b> <span style="color:#b91c1c;font-weight:700;"><?php echo esc_html( $blood ); ?></span></div>
+                    <div><b>Acil / İSG:</b> <?php echo esc_html( $emergency ? $emergency : '-' ); ?></div>
+                </div>
+                <div style="font-size:5.6pt;color:#475569;line-height:1.28;text-align:center;">
+                    <?php echo esc_html( $rules ); ?>
+                </div>
+            </div>
+            <div style="background:<?php echo esc_attr( $brand_color ); ?>;color:#fff;font-size:6pt;padding:1.2mm;">
+                <?php echo esc_html( $company ); ?>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function(){
+        var wrap = document.getElementById(<?php echo wp_json_encode( $uid ); ?>);
+        if (!wrap) return;
+        var qrBox = wrap.querySelector('.awosign-sc-qr');
+        if (qrBox && typeof qrcode === 'function') {
+            try {
+                var q = qrcode(0, 'L');
+                q.addData(qrBox.getAttribute('data-qr') || '', 'Byte');
+                q.make();
+                qrBox.innerHTML = '<img src="' + q.createDataURL(4, 2) + '" alt="QR" style="width:19mm;height:19mm;object-fit:contain;">';
+            } catch (e) {}
+        }
+    })();
+    </script>
+    <?php
+    return (string) ob_get_clean();
+}
+
+/**
+ * Render Company Billing & Bank / IBAN Cards via Shortcode ([awosign type="billing"] or [awocard mode="all|invoice|bank"]).
+ *
+ * @param array<string, mixed>              $brand Brand and billing configuration.
+ * @param array<int, array<string, string>> $banks Saved bank accounts.
+ * @param string                            $mode  Display mode: all | invoice | bank.
+ * @return string
+ */
+function awosign_render_billing_shortcode_html( $brand, $banks, $mode = 'all' ) {
+    $is_tr        = ( ! isset( $brand['language'] ) || 'en' !== $brand['language'] );
+    $company      = isset( $brand['company'] ) ? $brand['company'] : '';
+    $brand_color  = isset( $brand['brand'] ) ? $brand['brand'] : '#172e49';
+    $accent_color = isset( $brand['accent'] ) ? $brand['accent'] : '#e7b52e';
+    $logo         = ! empty( $brand['logoUrl'] ) ? $brand['logoUrl'] : ( isset( $brand['logo'] ) ? $brand['logo'] : '' );
+    $uid          = 'awosign-billing-' . wp_unique_id();
+
+    $invoice_rows = array(
+        ( $is_tr ? 'Vergi Dairesi' : 'Tax Office' )          => isset( $brand['taxOffice'] ) ? $brand['taxOffice'] : '',
+        ( $is_tr ? 'Vergi / VKN No' : 'Tax ID' )             => isset( $brand['taxId'] ) ? $brand['taxId'] : '',
+        ( $is_tr ? 'MERSİS No' : 'MERSIS No' )               => isset( $brand['mersis'] ) ? $brand['mersis'] : '',
+        ( $is_tr ? 'KEP / E-Fatura' : 'KEP / E-Invoice' )    => isset( $brand['kep'] ) ? $brand['kep'] : '',
+        ( $is_tr ? 'Fatura Adresi' : 'Billing Address' )     => isset( $brand['address'] ) ? $brand['address'] : '',
+        ( $is_tr ? 'Muhasebe Tel' : 'Billing Phone' )        => ! empty( $brand['billingPhone'] ) ? $brand['billingPhone'] : '',
+        ( $is_tr ? 'Muhasebe E-posta' : 'Billing Email' )    => ! empty( $brand['billingEmail'] ) ? $brand['billingEmail'] : '',
+    );
+
+    $inv_qr = $company . ' | VD:' . ( $brand['taxOffice'] ?? '' ) . ' | VKN:' . ( $brand['taxId'] ?? '' ) . ' | MERSIS:' . ( $brand['mersis'] ?? '' );
+
+    ob_start();
+    ?>
+    <div id="<?php echo esc_attr( $uid ); ?>" class="awosign-billing-public" style="margin:18px auto;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;">
+            <?php if ( 'all' === $mode || 'invoice' === $mode ) : ?>
+                <div style="background:<?php echo esc_attr( $brand_color ); ?>;color:#fff;border-top:4px solid <?php echo esc_attr( $accent_color ); ?>;border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,0.16);display:flex;flex-direction:column;justify-content:space-between;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                            <div>
+                                <?php if ( $logo ) : ?>
+                                    <img src="<?php echo esc_attr( $logo ); ?>" alt="<?php echo esc_attr( $company ); ?>" style="max-height:42px;max-width:120px;object-fit:contain;display:block;margin-bottom:6px;">
+                                <?php endif; ?>
+                                <strong style="font-size:16px;display:block;"><?php echo esc_html( $company ); ?></strong>
+                                <span style="font-size:11px;color:<?php echo esc_attr( $accent_color ); ?>;font-weight:800;letter-spacing:0.5px;"><?php echo esc_html( $is_tr ? 'RESMİ FATURA KÜNYESİ' : 'OFFICIAL INVOICE DETAILS' ); ?></span>
+                            </div>
+                            <div class="awosign-sc-qr" data-qr="<?php echo esc_attr( $inv_qr ); ?>" style="background:#fff;padding:4px;border-radius:6px;width:68px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+                        </div>
+                        <div style="margin-top:12px;font-size:12.5px;line-height:1.55;">
+                            <?php foreach ( $invoice_rows as $lbl => $val ) : ?>
+                                <?php if ( '' !== trim( (string) $val ) ) : ?>
+                                    <div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1);">
+                                        <span style="color:#b8c8dc;"><?php echo esc_html( $lbl ); ?></span>
+                                        <strong style="text-align:right;"><?php echo esc_html( $val ); ?></strong>
+                                    </div>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <?php if ( ! empty( $brand['taxId'] ) ) : ?>
+                        <div style="margin-top:12px;display:flex;gap:8px;">
+                            <button type="button" class="awosign-copy-btn" data-copy="<?php echo esc_attr( $brand['taxId'] ); ?>" style="background:<?php echo esc_attr( $accent_color ); ?>;color:#102032;border:none;padding:7px 12px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;">
+                                📋 <?php echo esc_html( $is_tr ? 'Vergi No Kopyala' : 'Copy Tax ID' ); ?>
+                            </button>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ( 'all' === $mode || 'bank' === $mode ) : ?>
+                <?php foreach ( $banks as $b ) : ?>
+                    <?php
+                    $fmt_iban   = awosign_format_iban_display( isset( $b['iban'] ) ? $b['iban'] : '' );
+                    $clean_iban = strtoupper( preg_replace( '/\s+/', '', (string) ( $b['iban'] ?? '' ) ) );
+                    $bank_qr    = 'IBAN:' . $clean_iban . ' | ' . ( $b['holder'] ?? $company ) . ' | ' . ( $b['bank'] ?? '' );
+                    ?>
+                    <div style="background:<?php echo esc_attr( $brand_color ); ?>;color:#fff;border-top:4px solid <?php echo esc_attr( $accent_color ); ?>;border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,0.16);display:flex;flex-direction:column;justify-content:space-between;">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                                <div>
+                                    <span style="background:<?php echo esc_attr( $accent_color ); ?>;color:#102032;font-weight:800;font-size:11px;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:6px;"><?php echo esc_html( isset( $b['currency'] ) ? $b['currency'] : 'TRY' ); ?></span>
+                                    <strong style="font-size:16px;display:block;"><?php echo esc_html( isset( $b['bank'] ) ? $b['bank'] : '' ); ?></strong>
+                                    <span style="font-size:12px;color:#b8c8dc;"><?php echo esc_html( isset( $b['branch'] ) ? $b['branch'] : '' ); ?></span>
+                                </div>
+                                <div class="awosign-sc-qr" data-qr="<?php echo esc_attr( $bank_qr ); ?>" style="background:#fff;padding:4px;border-radius:6px;width:68px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+                            </div>
+                            <div style="margin-top:12px;font-size:12.5px;line-height:1.55;">
+                                <div style="color:#b8c8dc;font-size:11px;"><?php echo esc_html( $is_tr ? 'Hesap Sahibi' : 'Account Holder' ); ?></div>
+                                <div style="font-weight:700;margin-bottom:8px;"><?php echo esc_html( ! empty( $b['holder'] ) ? $b['holder'] : $company ); ?></div>
+                                <div style="color:#b8c8dc;font-size:11px;">IBAN</div>
+                                <div style="font-family:monospace;font-size:13.5px;font-weight:800;color:<?php echo esc_attr( $accent_color ); ?>;letter-spacing:0.5px;background:rgba(0,0,0,0.25);padding:7px 10px;border-radius:6px;"><?php echo esc_html( $fmt_iban ); ?></div>
+                                <?php if ( ! empty( $b['swift'] ) ) : ?>
+                                    <div style="margin-top:6px;font-size:11.5px;color:#cbd9ea;">SWIFT / BIC: <strong><?php echo esc_html( $b['swift'] ); ?></strong></div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <?php if ( '' !== $fmt_iban ) : ?>
+                            <div style="margin-top:12px;display:flex;gap:8px;">
+                                <button type="button" class="awosign-copy-btn" data-copy="<?php echo esc_attr( $clean_iban ); ?>" style="background:<?php echo esc_attr( $accent_color ); ?>;color:#102032;border:none;padding:7px 12px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;">
+                                    📋 <?php echo esc_html( $is_tr ? 'IBAN Kopyala' : 'Copy IBAN' ); ?>
+                                </button>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <script>
+    (function(){
+        var wrap = document.getElementById(<?php echo wp_json_encode( $uid ); ?>);
+        if (!wrap) return;
+        wrap.querySelectorAll('.awosign-sc-qr').forEach(function(qrBox){
+            if (typeof qrcode === 'function') {
+                try {
+                    var q = qrcode(0, 'L');
+                    q.addData(qrBox.getAttribute('data-qr') || '', 'Byte');
+                    q.make();
+                    qrBox.innerHTML = '<img src="' + q.createDataURL(3, 2) + '" alt="QR" style="width:60px;height:60px;object-fit:contain;">';
+                } catch (e) {}
+            }
+        });
+        wrap.querySelectorAll('.awosign-copy-btn').forEach(function(btn){
+            btn.addEventListener('click', function(){
+                var txt = btn.getAttribute('data-copy') || '';
+                if (navigator.clipboard && txt) {
+                    navigator.clipboard.writeText(txt);
+                    var orig = btn.textContent;
+                    btn.textContent = '✓ Kopyalandı!';
+                    setTimeout(function(){ btn.textContent = orig; }, 1800);
+                }
+            });
+        });
+    })();
+    </script>
+    <?php
+    return (string) ob_get_clean();
+}
+
+/**
+ * Frontend Shortcode: [awosign id="prof_1" type="card|badge|billing|invoice|bank" theme="auto"]
  */
 function awosign_render_shortcode( $atts ) {
     $atts = shortcode_atts(
         array(
             'id'    => '',
+            'type'  => 'card',
+            'mode'  => 'all',
             'theme' => 'auto',
         ),
         $atts,
@@ -253,6 +604,17 @@ function awosign_render_shortcode( $atts ) {
     $workspace = awosign_get_workspace();
     $brand     = isset( $workspace['brand'] ) ? $workspace['brand'] : array();
     $profiles  = isset( $workspace['profiles'] ) && is_array( $workspace['profiles'] ) ? $workspace['profiles'] : array();
+    $banks     = isset( $workspace['banks'] ) && is_array( $workspace['banks'] ) ? $workspace['banks'] : array();
+
+    wp_enqueue_style( 'awosign-designer', plugins_url( 'assets/designer.css', __FILE__ ), array(), AWOSIGN_VERSION );
+    wp_enqueue_script( 'awosign-qrcode', plugins_url( 'assets/qrcode.js', __FILE__ ), array(), '1.4.4', true );
+
+    $type = strtolower( trim( (string) $atts['type'] ) );
+    if ( in_array( $type, array( 'billing', 'iban', 'invoice', 'bank' ), true ) ) {
+        $b_mode = in_array( $type, array( 'invoice', 'bank' ), true ) ? $type : $atts['mode'];
+        return awosign_render_billing_shortcode_html( $brand, $banks, $b_mode );
+    }
+
     if ( empty( $profiles ) ) {
         return '';
     }
@@ -266,8 +628,9 @@ function awosign_render_shortcode( $atts ) {
         }
     }
 
-    wp_enqueue_style( 'awosign-designer', plugins_url( 'assets/designer.css', __FILE__ ), array(), AWOSIGN_VERSION );
-    wp_enqueue_script( 'awosign-qrcode', plugins_url( 'assets/qrcode.js', __FILE__ ), array(), '1.4.4', true );
+    if ( 'badge' === $type ) {
+        return awosign_render_badge_shortcode_html( $profile, $brand );
+    }
 
     $company      = isset( $brand['company'] ) ? $brand['company'] : '';
     $brand_color  = isset( $brand['brand'] ) ? $brand['brand'] : '#172e49';
@@ -378,3 +741,34 @@ function awosign_render_shortcode( $atts ) {
     return ob_get_clean();
 }
 add_shortcode( 'awosign', 'awosign_render_shortcode' );
+
+/**
+ * Alias Shortcode [awocard mode="all|invoice|bank"] -> renders AwoSign Billing & IBAN Cards.
+ */
+function awosign_render_awocard_alias( $atts ) {
+    $atts = shortcode_atts( array( 'mode' => 'all' ), $atts, 'awocard' );
+    return awosign_render_shortcode( array( 'type' => 'billing', 'mode' => $atts['mode'] ) );
+}
+add_shortcode( 'awocard', 'awosign_render_awocard_alias' );
+
+/**
+ * Alias Shortcode [awobadge id="prof_1"] -> renders AwoSign CR80 Vertical Staff ID Badge.
+ */
+function awosign_render_awobadge_alias( $atts ) {
+    $atts = shortcode_atts( array( 'id' => '' ), $atts, 'awobadge' );
+    return awosign_render_shortcode( array( 'type' => 'badge', 'id' => $atts['id'] ) );
+}
+add_shortcode( 'awobadge', 'awosign_render_awobadge_alias' );
+
+/**
+ * Automatically display Company Invoice & Bank IBAN cards on WooCommerce Bank Transfer (BACS) Thank-You page when enabled.
+ */
+function awosign_render_woocommerce_bacs_cards() {
+    $workspace = awosign_get_workspace();
+    if ( empty( $workspace['brand']['wooBacsEnabled'] ) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside awosign_render_billing_shortcode_html().
+    echo awosign_render_billing_shortcode_html( $workspace['brand'], $workspace['banks'], 'all' );
+}
+add_action( 'woocommerce_thankyou_bacs', 'awosign_render_woocommerce_bacs_cards', 15 );
