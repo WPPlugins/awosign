@@ -1,18 +1,33 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 ?>
-<div id="awosign-root" data-theme="auto">
+<div id="awosign-root" data-theme="auto" data-card-dir="ltr">
     <header>
         <div>
-            <h1>AwoSign <span style="color:#e7b52e">2.0.0</span> — Kurumsal Kimlik, İmza, Kartvizit, Yaka Kartı &amp; IBAN Stüdyosu</h1>
-            <small data-tr="3 E-posta imzası · Dijital vCard · 85×55 mm kartvizit · 54×86 mm CR80 personel yaka kartı (CSV destekli) · Şirket fatura &amp; banka/IBAN kartları" data-en="3 Email signatures · Digital vCard · 85×55 mm business card · 54×86 mm CR80 staff ID badge (CSV import) · Company invoice &amp; bank/IBAN cards">3 E-posta imzası · Dijital vCard · 85×55 mm kartvizit · 54×86 mm CR80 personel yaka kartı (CSV destekli) · Şirket fatura &amp; banka/IBAN kartları</small>
+            <h1>AwoSign <span style="color:#e7b52e">2.1.0 Global</span> — 10 Dilli Kurumsal Kimlik, İmza, Kartvizit (Çince/Arapça/RTL), Yaka Kartı &amp; IBAN Stüdyosu</h1>
+            <small data-tr="10 Dil (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Çift dilli kartvizit · 85×55 mm matbaa baskı · CR80 yaka kartı · Fatura &amp; IBAN kartları" data-en="10 Languages (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Bilingual business cards · 85×55 mm print · CR80 ID badge · Invoice &amp; IBAN cards">10 Dil (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Çift dilli kartvizit · 85×55 mm matbaa baskı · CR80 yaka kartı · Fatura &amp; IBAN kartları</small>
         </div>
-        <div class="two" style="min-width:290px">
+        <div class="two" style="min-width:460px;grid-template-columns:repeat(3,minmax(130px,1fr))">
             <div>
-                <label for="language">Dil / Language</label>
+                <label for="uiLanguage" data-tr="🖥️ Panel Dili (UI)" data-en="🖥️ Panel UI Lang">🖥️ Panel Dili (UI)</label>
+                <select id="uiLanguage">
+                    <option value="tr">🇹🇷 Panel: Türkçe</option>
+                    <option value="en">🇬🇧 UI: English</option>
+                </select>
+            </div>
+            <div>
+                <label for="language" data-tr="🌍 Kartvizit / Çıktı Dili" data-en="🌍 Card Output Lang">🌍 Kartvizit / Çıktı Dili</label>
                 <select id="language">
-                    <option value="tr">Türkçe</option>
-                    <option value="en">English</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="zh">🇨🇳 中文 (Çince · Chinese)</option>
+                    <option value="ar">🇸🇦 العربية (Arapça · Arabic RTL)</option>
+                    <option value="de">🇩🇪 Deutsch (Almanca)</option>
+                    <option value="ru">🇷🇺 Русский (Rusça)</option>
+                    <option value="es">🇪🇸 Español (İspanyolca)</option>
+                    <option value="fr">🇫🇷 Français (Fransızca)</option>
+                    <option value="ja">🇯🇵 日本語 (Japonca)</option>
+                    <option value="ko">🇰🇷 한국어 (Korece)</option>
                 </select>
             </div>
             <div>
@@ -55,6 +70,20 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 </div>
             </div>
 
+            <div class="as-lang-preset-bar">
+                <strong style="font-size:11.5px;color:#e7b52e;width:100%" data-tr="🌍 Tek Tıkla Çok Dilli / Fuar Kartvizit Örneği Doldur (Çince, Arapça RTL, Çift Dilli):" data-en="🌍 1-Click Global &amp; Fair Business Card Presets (Chinese, Arabic RTL, Bilingual):">🌍 Tek Tıkla Çok Dilli / Fuar Kartvizit Örneği Doldur (Çince, Arapça RTL, Çift Dilli):</strong>
+                <button type="button" class="as-lang-preset-btn" data-preset="tr">🇹🇷 Türkçe</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="en">🇬🇧 English</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="zh">🇨🇳 中文 (Çince Kartvizit)</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="ar">🇸🇦 العربية (Arapça RTL)</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="bilingual_zh">🇹🇷+🇨🇳 Çift Dilli (TR+Çince)</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="bilingual_ar">🇹🇷+🇸🇦 Çift Dilli (TR+Arapça)</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="de">🇩🇪 Deutsch</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="ru">🇷🇺 Русский</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="ja">🇯🇵 日本語</button>
+                <button type="button" class="as-lang-preset-btn" data-preset="ko">🇰🇷 한국어</button>
+            </div>
+
             <h2 data-tr="🏢 Ortak Kurumsal Kimlik (Tüm Kartlar)" data-en="🏢 Shared Brand Identity (All Cards)" style="margin-top:18px">🏢 Ortak Kurumsal Kimlik (Tüm Kartlar)</h2>
             <label data-tr="Şirket logosu dosyası (Baskı / PNG için)" data-en="Company logo file (For Print / PNG)">Şirket logosu dosyası (Baskı / PNG için)</label>
             <div class="as-logo-row">
@@ -76,8 +105,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                     <input type="color" id="accent" value="#e7b52e">
                 </div>
             </div>
-            <label data-tr="Şirket / Kurum Unvanı" data-en="Company / Legal Name">Şirket / Kurum Unvanı</label>
-            <input id="company" value="Example Studio A.Ş.">
+            <div class="two">
+                <div>
+                    <label data-tr="Şirket / Kurum Unvanı" data-en="Company / Legal Name">Şirket / Kurum Unvanı</label>
+                    <input id="company" value="Example Studio A.Ş.">
+                </div>
+                <div>
+                    <label data-tr="2. Dil Şirket Unvanı (Opsiyonel: Çince/Arapça/EN)" data-en="2nd Language Company Name (Optional: 中文/العربية)">2. Dil Şirket Unvanı (Opsiyonel: Çince/Arapça/EN)</label>
+                    <input id="companyAlt" placeholder="Örn: 奥沃科技股份有限公司 veya شركة أوو للتكنولوجيا">
+                </div>
+            </div>
             <label data-tr="Web sitesi" data-en="Website">Web sitesi</label>
             <input id="website" value="https://example.com">
             <label data-tr="Adres (Merkez / Fatura Adresi)" data-en="Address (HQ / Billing Address)">Adres (Merkez / Fatura Adresi)</label>
@@ -92,6 +129,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <div>
                     <label data-tr="Unvan / Görev" data-en="Job title">Unvan / Görev</label>
                     <input id="job" value="Creative Director">
+                </div>
+            </div>
+            <div class="two">
+                <div>
+                    <label data-tr="2. Dil Ad Soyad (Opsiyonel: Çince / Arapça / Global)" data-en="2nd Language Name (Optional: 中文 / العربية)">2. Dil Ad Soyad (Opsiyonel: Çince / Arapça / Global)</label>
+                    <input id="personAlt" placeholder="Örn: 张伟 (Alex) veya طارق المنصور">
+                </div>
+                <div>
+                    <label data-tr="2. Dil Unvan / Görev (Opsiyonel: Çince / Arapça / Global)" data-en="2nd Language Job Title (Optional: 中文 / العربية)">2. Dil Unvan / Görev (Opsiyonel: Çince / Arapça / Global)</label>
+                    <input id="jobAlt" placeholder="Örn: 全球出口总监 veya مدير التصدير العالمي">
                 </div>
             </div>
             <div class="two">
@@ -132,8 +179,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <label for="staffPhotoFile" data-tr="Personel Vesikalık Fotoğrafı (Yaka Kartı için — Boşsa Baş Harf Avatar)" data-en="Staff Portrait Photo (For ID Badge — Initials if empty)">Personel Vesikalık Fotoğrafı (Yaka Kartı için — Boşsa Baş Harf Avatar)</label>
             <div class="as-logo-row">
                 <input id="staffPhotoFile" type="file" accept="image/png,image/jpeg">
+                <button type="button" id="pickWpMediaPhoto" data-tr="🖼️ Medya Seç" data-en="🖼️ Media Library">🖼️ Medya Seç</button>
                 <button type="button" id="clearStaffPhoto" data-tr="✕ Fotoğrafı Kaldır" data-en="✕ Clear Photo">✕ Fotoğrafı Kaldır</button>
             </div>
+            <input id="photoUrl" type="hidden" value="">
             <div class="two">
                 <div>
                     <label data-tr="Telefon (ülke koduyla)" data-en="Phone (with country code)">Telefon (ülke koduyla)</label>
@@ -227,16 +276,16 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         </section>
 
         <section class="panel">
-            <div class="tabs">
-                <button class="active" data-tab="Signature" data-tr="✉️ E-posta İmzası" data-en="✉️ Email Signature">✉️ E-posta İmzası</button>
-                <button data-tab="Digital" data-tr="📇 Dijital Kartvizit" data-en="📇 Digital Card">📇 Dijital Kartvizit</button>
-                <button data-tab="Print" data-tr="🖨️ Kartvizit Baskı (85×55)" data-en="🖨️ Business Card (85×55)">🖨️ Kartvizit Baskı (85×55)</button>
-                <button data-tab="Badge" data-tr="🪪 Yaka Kartı (54×86 CR80)" data-en="🪪 Staff ID Badge (54×86)">🪪 Yaka Kartı (54×86 CR80)</button>
-                <button data-tab="Billing" data-tr="🏦 Fatura &amp; IBAN Kartları" data-en="🏦 Invoice &amp; IBAN Cards">🏦 Fatura &amp; IBAN Kartları</button>
+            <div class="tabs" role="tablist" aria-label="AwoSign Çıktı Modülleri">
+                <button id="tabBtnSignature" class="active" role="tab" aria-selected="true" aria-controls="viewSignature" data-tab="Signature" data-tr="✉️ E-posta İmzası" data-en="✉️ Email Signature">✉️ E-posta İmzası</button>
+                <button id="tabBtnDigital" role="tab" aria-selected="false" aria-controls="viewDigital" data-tab="Digital" data-tr="📇 Dijital Kartvizit" data-en="📇 Digital Card">📇 Dijital Kartvizit</button>
+                <button id="tabBtnPrint" role="tab" aria-selected="false" aria-controls="viewPrint" data-tab="Print" data-tr="🖨️ Kartvizit Baskı (85×55)" data-en="🖨️ Business Card (85×55)">🖨️ Kartvizit Baskı (85×55)</button>
+                <button id="tabBtnBadge" role="tab" aria-selected="false" aria-controls="viewBadge" data-tab="Badge" data-tr="🪪 Yaka Kartı (54×86 CR80)" data-en="🪪 Staff ID Badge (54×86)">🪪 Yaka Kartı (54×86 CR80)</button>
+                <button id="tabBtnBilling" role="tab" aria-selected="false" aria-controls="viewBilling" data-tab="Billing" data-tr="🏦 Fatura &amp; IBAN Kartları" data-en="🏦 Invoice &amp; IBAN Cards">🏦 Fatura &amp; IBAN Kartları</button>
             </div>
 
             <!-- TAB 1: EMAIL SIGNATURE -->
-            <div id="viewSignature" class="stage">
+            <div id="viewSignature" class="stage" role="tabpanel" aria-labelledby="tabBtnSignature">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
                     <h3 style="margin:0" data-tr="E-posta imzası — 600 px" data-en="Email signature — 600 px">E-posta imzası — 600 px</h3>
                     <div style="min-width:250px;">
@@ -255,7 +304,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </div>
 
             <!-- TAB 2: DIGITAL BUSINESS CARD -->
-            <div id="viewDigital" class="stage hidden">
+            <div id="viewDigital" class="stage hidden" role="tabpanel" aria-labelledby="tabBtnDigital">
                 <h3 data-tr="Dijital kartvizit — 540 px" data-en="Digital business card — 540 px">Dijital kartvizit — 540 px</h3>
                 <div id="digital" class="digital"></div>
                 <div class="buttons">
@@ -266,7 +315,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </div>
 
             <!-- TAB 3: HORIZONTAL 85x55mm BUSINESS CARD PRINT -->
-            <div id="viewPrint" class="stage hidden">
+            <div id="viewPrint" class="stage hidden" role="tabpanel" aria-labelledby="tabBtnPrint">
                 <h3 data-tr="Baskı kartviziti — 85 × 55 mm ön ve arka yüz" data-en="Print business card — 85 × 55 mm front and back">Baskı kartviziti — 85 × 55 mm ön ve arka yüz</h3>
                 <div class="cards">
                     <div class="cardwrap">
@@ -317,7 +366,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </div>
 
             <!-- TAB 4: VERTICAL CR80 (54x86mm) STAFF ID BADGE STUDIO -->
-            <div id="viewBadge" class="stage hidden">
+            <div id="viewBadge" class="stage hidden" role="tabpanel" aria-labelledby="tabBtnBadge">
                 <h3 data-tr="Dikey CR80 Personel &amp; Ziyaretçi Yaka Kartı — 54 × 86 mm Ön ve Arka Yüz" data-en="Vertical CR80 Staff &amp; Visitor ID Badge — 54 × 86 mm Front and Back">Dikey CR80 Personel &amp; Ziyaretçi Yaka Kartı — 54 × 86 mm Ön ve Arka Yüz</h3>
                 <div class="cards" style="justify-content:center">
                     <div class="cardwrap" style="align-items:center">
@@ -357,7 +406,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </div>
 
             <!-- TAB 5: COMPANY INVOICE & BANK / IBAN CARDS STUDIO -->
-            <div id="viewBilling" class="stage hidden">
+            <div id="viewBilling" class="stage hidden" role="tabpanel" aria-labelledby="tabBtnBilling">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
                     <h3 style="margin:0" data-tr="Şirket Resmi Fatura Künyesi &amp; Banka / IBAN Hesap Kartları (85 × 55 mm)" data-en="Official Company Invoice &amp; Bank / IBAN Cards (85 × 55 mm)">Şirket Resmi Fatura Künyesi &amp; Banka / IBAN Hesap Kartları (85 × 55 mm)</h3>
                     <div style="min-width:230px;">

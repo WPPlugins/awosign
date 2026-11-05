@@ -1,19 +1,25 @@
-/* AwoSign 2.0.0 — All-in-One Corporate Identity, Signature, Business Card, CR80 ID Badge & IBAN Studio (GPL-2.0-or-later) */
+/* AwoSign 2.1.0 Global — 10-Language (TR, EN, ZH, AR RTL, DE, RU, ES, FR, JA, KO) & Bilingual Corporate Identity Studio (GPL-2.0-or-later) */
 (function () {
   "use strict";
+
+  // Enable UTF-8 multibyte support in qrcode.js for Chinese, Arabic, Turkish, Cyrillic, Japanese, Korean
+  if (typeof qrcode === 'function' && qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+  }
 
   const root = document.getElementById('awosign-root');
   if (!root) return;
 
   const $ = id => root.querySelector('[id="' + id + '"]');
   const brandFields = [
-    'company', 'brand', 'accent', 'website', 'address', 'logoUrl', 'sigTemplate', 'language', 'theme',
+    'company', 'companyAlt', 'brand', 'accent', 'website', 'address', 'logoUrl', 'sigTemplate', 'uiLanguage', 'language', 'theme',
     'emergency', 'badgeRules', 'taxOffice', 'taxId', 'mersis', 'kep', 'billingPhone', 'billingEmail'
   ];
   const staffFields = [
-    'person', 'job', 'department', 'staffNo', 'blood', 'roleBadge', 'phone', 'email', 'qrMode', 'qrUrl'
+    'person', 'personAlt', 'job', 'jobAlt', 'department', 'staffNo', 'blood', 'roleBadge', 'photoUrl', 'phone', 'email', 'qrMode', 'qrUrl'
   ];
   const STORAGE_KEY = 'awosign_workspace_v200';
+  const CJK_ARABIC_FONT = '"Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans", "Malgun Gothic", "Tahoma", Arial, sans-serif';
 
   let logo = '';
   let active = 'Signature';
@@ -31,11 +37,390 @@
     ['Telegram', '✈', 'https://t.me/']
   ];
 
+  // 10-Language Card, Badge & Invoice Labels
+  const I18N_LABELS = {
+    tr: {
+      dir: 'ltr',
+      profiles: 'Profil',
+      banks: 'Banka',
+      badgeBackTitle: 'KURUMSAL KİMLİK & GİRİŞ KARTI',
+      tel: 'Tel',
+      blood: 'Kan Grubu',
+      emergency: 'Acil / İSG',
+      invoiceCardTitle: 'FATURA KÜNYE KARTI (85 × 55 mm)',
+      officialInvoiceInfo: 'RESMİ FATURA BİLGİLERİ',
+      taxOffice: 'Vergi Dairesi',
+      taxId: 'Vergi No / VKN',
+      mersis: 'MERSİS No',
+      kep: 'KEP / E-Fatura',
+      address: 'Fatura Adresi',
+      accounting: 'Muhasebe',
+      copyTaxId: 'Vergi No Kopyala',
+      accountHolder: 'Hesap Sahibi',
+      copyIban: 'IBAN Kopyala',
+      copied: 'Panoya kopyalandı: ',
+      qrError: 'QR oluşturulamadı: adresi kontrol edin'
+    },
+    en: {
+      dir: 'ltr',
+      profiles: 'Profiles',
+      banks: 'Banks',
+      badgeBackTitle: 'CORPORATE ID & ACCESS PASS',
+      tel: 'Phone',
+      blood: 'Blood Type',
+      emergency: 'Emergency / HSE',
+      invoiceCardTitle: 'INVOICE DETAILS CARD (85 × 55 mm)',
+      officialInvoiceInfo: 'OFFICIAL INVOICE INFORMATION',
+      taxOffice: 'Tax Office',
+      taxId: 'Tax ID / VAT',
+      mersis: 'Trade Reg. No',
+      kep: 'E-Invoice / KEP',
+      address: 'Billing Address',
+      accounting: 'Accounting',
+      copyTaxId: 'Copy Tax ID',
+      accountHolder: 'Account Holder',
+      copyIban: 'Copy IBAN',
+      copied: 'Copied to clipboard: ',
+      qrError: 'QR unavailable: check URL'
+    },
+    zh: {
+      dir: 'ltr',
+      profiles: '名片档案',
+      banks: '银行账户',
+      badgeBackTitle: '企业员工证件与门禁卡',
+      tel: '电话',
+      blood: '血型',
+      emergency: '紧急联系 / 安全',
+      invoiceCardTitle: '企业开票信息卡 (85 × 55 mm)',
+      officialInvoiceInfo: '官方税务与开票资料',
+      taxOffice: '主管税务局',
+      taxId: '统一社会信用代码/税号',
+      mersis: '工商注册号',
+      kep: '电子发票邮箱',
+      address: '注册与开票地址',
+      accounting: '财务部联系',
+      copyTaxId: '复制税号',
+      accountHolder: '开户名称 (公司全称)',
+      copyIban: '复制账号 / IBAN',
+      copied: '已复制到剪贴板：',
+      qrError: '无法生成二维码：请检查网址'
+    },
+    ar: {
+      dir: 'rtl',
+      profiles: 'ملفات',
+      banks: 'بنوك',
+      badgeBackTitle: 'بطاقة الهوية المؤسسية والدخول',
+      tel: 'هاتف',
+      blood: 'فصيلة الدم',
+      emergency: 'الطوارئ والسلامة',
+      invoiceCardTitle: 'بطاقة الفوترة الرسمية (85 × 55 مم)',
+      officialInvoiceInfo: 'البيانات الضريبية والفوترة الرسمية',
+      taxOffice: 'مكتب الضرائب',
+      taxId: 'الرقم الضريبي (VAT)',
+      mersis: 'السجل التجاري',
+      kep: 'الفاتورة الإلكترونية',
+      address: 'عنوان الفوترة',
+      accounting: 'المحاسبة',
+      copyTaxId: 'نسخ الرقم الضريبي',
+      accountHolder: 'اسم صاحب الحساب',
+      copyIban: 'نسخ الآيبان IBAN',
+      copied: 'تم النسخ إلى الحافظة: ',
+      qrError: 'تعذر إنشاء رمز QR'
+    },
+    de: {
+      dir: 'ltr',
+      profiles: 'Profile',
+      banks: 'Banken',
+      badgeBackTitle: 'FIRMENAUSWEIS & ZUTRITTSKARTE',
+      tel: 'Tel.',
+      blood: 'Blutgruppe',
+      emergency: 'Notfall / HSE',
+      invoiceCardTitle: 'RECHNUNGSDATEN-KARTE (85 × 55 mm)',
+      officialInvoiceInfo: 'OFFIZIELLE RECHNUNGSANGABEN',
+      taxOffice: 'Finanzamt',
+      taxId: 'USt-IdNr. / Steuernr.',
+      mersis: 'Handelsregister',
+      kep: 'E-Rechnung',
+      address: 'Rechnungsadresse',
+      accounting: 'Buchhaltung',
+      copyTaxId: 'Steuernr. kopieren',
+      accountHolder: 'Kontoinhaber',
+      copyIban: 'IBAN kopieren',
+      copied: 'In Zwischenablage kopiert: ',
+      qrError: 'QR-Fehler: URL prüfen'
+    },
+    ru: {
+      dir: 'ltr',
+      profiles: 'Профили',
+      banks: 'Банки',
+      badgeBackTitle: 'КОРПОРАТИВНЫЙ ПРОПУСК И УДОСТОВЕРЕНИЕ',
+      tel: 'Тел.',
+      blood: 'Группа крови',
+      emergency: 'Экстренная связь',
+      invoiceCardTitle: 'КАРТОЧКА РЕКВИЗИТОВ (85 × 55 мм)',
+      officialInvoiceInfo: 'ОФИЦИАЛЬНЫЕ ПЛАТЕЖНЫЕ РЕКВИЗИТЫ',
+      taxOffice: 'Налоговый орган',
+      taxId: 'ИНН / КПП',
+      mersis: 'ОГРН',
+      kep: 'ЭДО / E-mail',
+      address: 'Юридический адрес',
+      accounting: 'Бухгалтерия',
+      copyTaxId: 'Копировать ИНН',
+      accountHolder: 'Получатель счета',
+      copyIban: 'Копировать IBAN/Счет',
+      copied: 'Скопировано: ',
+      qrError: 'Ошибка QR: проверьте URL'
+    },
+    es: {
+      dir: 'ltr',
+      profiles: 'Perfiles',
+      banks: 'Bancos',
+      badgeBackTitle: 'CREDENCIAL CORPORATIVA Y ACCESO',
+      tel: 'Tel.',
+      blood: 'Grupo Sanguíneo',
+      emergency: 'Emergencias',
+      invoiceCardTitle: 'TARJETA DE FACTURACIÓN (85 × 55 mm)',
+      officialInvoiceInfo: 'DATOS FISCALES OFICIALES',
+      taxOffice: 'Agencia Tributaria',
+      taxId: 'NIF / CIF',
+      mersis: 'Reg. Mercantil',
+      kep: 'Factura Electrónica',
+      address: 'Dirección Fiscal',
+      accounting: 'Contabilidad',
+      copyTaxId: 'Copiar NIF/CIF',
+      accountHolder: 'Titular de la Cuenta',
+      copyIban: 'Copiar IBAN',
+      copied: 'Copiado al portapapeles: ',
+      qrError: 'Error QR'
+    },
+    fr: {
+      dir: 'ltr',
+      profiles: 'Profils',
+      banks: 'Banques',
+      badgeBackTitle: "BADGE D'IDENTITÉ & ACCÈS ENTREPRISE",
+      tel: 'Tél.',
+      blood: 'Groupe Sanguin',
+      emergency: 'Urgence / HSE',
+      invoiceCardTitle: 'CARTE DE FACTURATION (85 × 55 mm)',
+      officialInvoiceInfo: 'INFORMATIONS FISCALES OFFICIELLES',
+      taxOffice: 'Centre des Impôts',
+      taxId: 'N° TVA / SIRET',
+      mersis: 'RCS',
+      kep: 'Facture Électronique',
+      address: 'Adresse de Facturation',
+      accounting: 'Comptabilité',
+      copyTaxId: 'Copier SIRET/TVA',
+      accountHolder: 'Titulaire du Compte',
+      copyIban: 'Copier IBAN',
+      copied: 'Copié : ',
+      qrError: 'Erreur QR'
+    },
+    ja: {
+      dir: 'ltr',
+      profiles: 'プロフィール',
+      banks: '銀行口座',
+      badgeBackTitle: '社員証・入館許可証 (ID BADGE)',
+      tel: '電話',
+      blood: '血液型',
+      emergency: '緊急連絡先',
+      invoiceCardTitle: '適格請求書・振込先カード (85 × 55 mm)',
+      officialInvoiceInfo: '公式インボイス・法人登録情報',
+      taxOffice: '管轄税務署',
+      taxId: '登録番号 (T番号)',
+      mersis: '法人番号',
+      kep: '電子請求書メール',
+      address: '本社所在地',
+      accounting: '経理部連絡先',
+      copyTaxId: '登録番号をコピー',
+      accountHolder: '口座名義',
+      copyIban: 'IBAN / 口座番号コピー',
+      copied: 'コピーしました: ',
+      qrError: 'QRコード生成エラー'
+    },
+    ko: {
+      dir: 'ltr',
+      profiles: '프로필',
+      banks: '은행 계좌',
+      badgeBackTitle: '사원증 및 출입증 (CORPORATE ID)',
+      tel: '전화',
+      blood: '혈액형',
+      emergency: '비상연락망',
+      invoiceCardTitle: '사업자 및 계좌 정보 카드 (85 × 55 mm)',
+      officialInvoiceInfo: '공식 세금계산서 발행 정보',
+      taxOffice: '관할 세무서',
+      taxId: '사업자등록번호',
+      mersis: '법인등록번호',
+      kep: '전자세금계산서 이메일',
+      address: '사업장 주소',
+      accounting: '회계팀 연락처',
+      copyTaxId: '사업자번호 복사',
+      accountHolder: '예금주',
+      copyIban: 'IBAN / 계좌 복사',
+      copied: '복사되었습니다: ',
+      qrError: 'QR 생성 오류'
+    }
+  };
+
+  // 1-Click Global & Fair Business Card Presets
+  const GLOBAL_CARD_PRESETS = {
+    tr: {
+      language: 'tr',
+      company: 'AWO Teknoloji ve Yazılım A.Ş.',
+      companyAlt: '',
+      address: 'Büyükdere Cad. No:194 Levent, Beşiktaş, İstanbul, TR',
+      emergency: '+90 212 444 0 112 (İSG & Güvenlik)',
+      badgeRules: 'Bu kimlik kartı kurum mülkiyetindedir. Bulunduğunda güvenlik birimine teslim ediniz.',
+      taxOffice: 'Büyük Mükellefler V.D.',
+      person: 'Ahmet Yılmaz',
+      personAlt: '',
+      job: 'Uluslararası İhracat Direktörü',
+      jobAlt: '',
+      department: 'Global Satış & Dış Ticaret',
+      roleBadge: 'YÖNETİCİ / YETKİLİ'
+    },
+    en: {
+      language: 'en',
+      company: 'AWO Technology & Software Inc.',
+      companyAlt: '',
+      address: '123 Innovation Way, Canary Wharf, London, UK',
+      emergency: '+44 20 7946 0999 (HSE & Security Desk)',
+      badgeRules: 'This ID badge remains property of the company. If found, please return to Security.',
+      taxOffice: 'HMRC London Corporate',
+      person: 'Alex Morgan',
+      personAlt: '',
+      job: 'VP of Global Business Development',
+      jobAlt: '',
+      department: 'International Trade & Enterprise',
+      roleBadge: 'EXECUTIVE'
+    },
+    zh: {
+      language: 'zh',
+      company: '奥沃科技与工业软件股份有限公司',
+      companyAlt: 'AWO Technology & Industrial Co., Ltd.',
+      address: '中国上海市浦东新区陆家嘴环路1000号恒生银行大厦28楼',
+      emergency: '+86 21 6888 0112（安全生产与保卫处）',
+      badgeRules: '此工作证为公司财产，在厂区及办公区内须全程佩戴。如拾获请交还保安室。',
+      taxOffice: '上海市浦东新区税务局',
+      person: '张伟 (Zhang Wei)',
+      personAlt: 'Alex Zhang',
+      job: '亚太区出口与供应链总监',
+      jobAlt: 'APAC Export & Supply Chain Director',
+      department: '国际贸易与智能制造部',
+      roleBadge: '高级总监 / 授权代表'
+    },
+    ar: {
+      language: 'ar',
+      company: 'شركة أوو للتكنولوجيا والحلول الصناعية ذ.م.م',
+      companyAlt: 'AWO Industrial & Technology LLC',
+      address: 'مركز دبي المالي العالمي، شارع الشيخ زايد، برج البوابة، دبي، الإمارات',
+      emergency: '+971 4 555 0112 (إدارة الأمن والسلامة المهنية)',
+      badgeRules: 'هذه البطاقة ملك للشركة ويجب إبرازها طوال فترة التواجد. في حال العثور عليها يرجى تسليمها للأمن.',
+      taxOffice: 'الهيئة الاتحادية للضرائب - دبي',
+      person: 'طارق المنصور',
+      personAlt: 'Tariq Al-Mansoor',
+      job: 'المدير التنفيذي للتجارة الدولية',
+      jobAlt: 'Executive Director of International Trade',
+      department: 'إدارة التصدير وتطوير الأعمال',
+      roleBadge: 'مدير تنفيذي معتمد'
+    },
+    bilingual_zh: {
+      language: 'zh',
+      company: 'AWO Teknoloji ve Sanayi A.Ş.',
+      companyAlt: '奥沃科技与工业股份有限公司 (土耳其伊斯坦布尔)',
+      address: 'Levent, İstanbul, Türkiye  |  土耳其伊斯坦布尔莱文特商务区194号',
+      emergency: '+90 212 444 0 112 (安全与应急中心)',
+      badgeRules: 'Bu kart kurum mülkiyetindedir / 此证件为公司财产，请妥善保管。',
+      taxOffice: 'Büyük Mükellefler V.D. (伊斯坦布尔税务局)',
+      person: 'Ahmet Yılmaz',
+      personAlt: '艾哈迈德·耶尔马兹',
+      job: 'Global Export Director',
+      jobAlt: '全球出口与大客户总监',
+      department: 'Dış Ticaret / 国际贸易部',
+      roleBadge: 'EXPORT DIRECTOR / 出口总监'
+    },
+    bilingual_ar: {
+      language: 'ar',
+      company: 'AWO Teknoloji ve Sanayi A.Ş.',
+      companyAlt: 'شركة أوو للتكنولوجيا والصناعة (إسطنبول - تركيا)',
+      address: 'Levent, İstanbul, Türkiye  |  ليفنت، إسطنبول، تركيا',
+      emergency: '+90 212 444 0 112 (الأمن والسلامة)',
+      badgeRules: 'Bu kart kurum mülkiyetindedir / هذه البطاقة ملك للشركة.',
+      taxOffice: 'Büyük Mükellefler V.D. (إدارة ضرائب إسطنبول)',
+      person: 'Ahmet Yılmaz',
+      personAlt: 'أحمد يلماز',
+      job: 'MENA & Gulf Export Director',
+      jobAlt: 'مدير التصدير لمنطقة الشرق الأوسط والخليج',
+      department: 'Dış Ticaret / التجارة الدولية',
+      roleBadge: 'مدير التصدير / EXPORT DIRECTOR'
+    },
+    de: {
+      language: 'de',
+      company: 'AWO Technologie & Industrie GmbH',
+      companyAlt: '',
+      address: 'Friedrichstraße 120, 10117 Berlin, Deutschland',
+      emergency: '+49 30 555 0112 (Arbeitssicherheit & Werksschutz)',
+      badgeRules: 'Dieser Ausweis ist Eigentum des Unternehmens und sichtbar zu tragen.',
+      taxOffice: 'Finanzamt Berlin-Mitte',
+      person: 'Lukas Schneider',
+      personAlt: '',
+      job: 'Leiter Vertrieb & Export (Prokurist)',
+      jobAlt: '',
+      department: 'Maschinenbau & B2B Vertrieb',
+      roleBadge: 'PROKURIST / LEITUNG'
+    },
+    ru: {
+      language: 'ru',
+      company: 'ООО «АВО Технологии и Промышленность»',
+      companyAlt: 'AWO Industrial Group',
+      address: 'Пресненская наб., 12, Москва-Сити, Москва, РФ',
+      emergency: '+7 495 555 01 12 (Служба безопасности и ОТ)',
+      badgeRules: 'Данный пропуск является собственностью компании. При обнаружении просьба вернуть охране.',
+      taxOffice: 'ИФНС России № 3 по г. Москве',
+      person: 'Дмитрий Волков',
+      personAlt: 'Dmitry Volkov',
+      job: 'Директор по международному развитию',
+      jobAlt: 'International Development Director',
+      department: 'Департамент ВЭД и логистики',
+      roleBadge: 'РУКОВОДИТЕЛЬ'
+    },
+    ja: {
+      language: 'ja',
+      company: 'AWOテクノロジー株式会社',
+      companyAlt: 'AWO Technology Japan Co., Ltd.',
+      address: '東京都千代田区丸の内1-9-1 丸の内中央ビル18F',
+      emergency: '+81 3 5555 0112（防災・セキュリティセンター）',
+      badgeRules: '本証は会社貸与品です。社内では常時携帯し、拾得された方は警備室までお届けください。',
+      taxOffice: '麹町税務署',
+      person: '佐藤 健太 (Kenta Sato)',
+      personAlt: '',
+      job: '海外事業開発本部長',
+      jobAlt: 'Head of Global Business Development',
+      department: '国際営業・技術統括部',
+      roleBadge: '本部長 / EXECUTIVE'
+    },
+    ko: {
+      language: 'ko',
+      company: 'AWO 테크놀로지 코리아 (주)',
+      companyAlt: 'AWO Technology Korea Inc.',
+      address: '서울특별시 강남구 테헤란로 152 강남파이낸스센터 24층',
+      emergency: '+82 2 555 0112 (안전보건 및 보안팀)',
+      badgeRules: '본 사원증은 회사의 자산이므로 사내에서 패용해야 하며, 습득 시 보안실로 전달바랍니다.',
+      taxOffice: '역삼세무서',
+      person: '김민준 (Min-Jun Kim)',
+      personAlt: '',
+      job: '글로벌 수출 총괄 이사',
+      jobAlt: 'Global Export Director',
+      department: '해외영업 및 엔지니어링 본부',
+      roleBadge: '임원 / DIRECTOR'
+    }
+  };
+
   let workspace = {
     version: 4,
     activeProfileId: 'prof_1',
     brand: {
       company: 'Example Studio A.Ş.',
+      companyAlt: '',
       brand: '#172e49',
       accent: '#e7b52e',
       website: 'https://example.com',
@@ -59,7 +444,9 @@
       {
         id: 'prof_1',
         person: 'Alex Morgan',
+        personAlt: '',
         job: 'Creative Director',
+        jobAlt: '',
         department: 'Tasarım & Mühendislik',
         staffNo: 'PER-2026-001',
         blood: 'A Rh (+)',
@@ -91,12 +478,24 @@
         holder: 'Example Studio A.Ş.',
         bank: 'Türkiye İş Bankası',
         branch: 'Maslak Kurumsal (1205)',
-        iban: 'TR640006400000212050012345',
+        iban: 'TR170006400000212050012345',
         currency: 'EUR',
         swift: 'ISBKTRISXXX'
       }
     ]
   };
+
+  function getLangDict() {
+    const code = val('language') || 'tr';
+    return I18N_LABELS[code] || I18N_LABELS.en;
+  }
+
+  function isRtlCard() {
+    if (getLangDict().dir === 'rtl') return true;
+    // Also auto-detect if primary person or company is written in Arabic script
+    const sample = (val('person') + ' ' + val('company')).trim();
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(sample) && val('language') === 'ar';
+  }
 
   function esc(v) {
     return String(v || '').replace(/[&<>"']/g, c => ({
@@ -119,10 +518,44 @@
     return cleaned.replace(/(.{4})/g, '$1 ').trim();
   }
 
+  /**
+   * ISO 13616 MOD-97 IBAN Validator (AWO-QS-06 / O-01)
+   */
+  function validateIbanMod97(rawIban) {
+    const iban = String(rawIban || '').replace(/\s+/g, '').toUpperCase();
+    if (!iban || iban.length < 15 || iban.length > 34 || !/^[A-Z]{2}[0-9]{2}[A-Z0-9]+$/.test(iban)) {
+      return false;
+    }
+    if (iban.startsWith('TR') && iban.length !== 26) {
+      return false;
+    }
+    const rearranged = iban.slice(4) + iban.slice(0, 4);
+    let numericStr = '';
+    for (let i = 0; i < rearranged.length; i++) {
+      const code = rearranged.charCodeAt(i);
+      numericStr += code >= 65 && code <= 90 ? String(code - 55) : rearranged[i];
+    }
+    let remainder = 0;
+    for (let i = 0; i < numericStr.length; i += 7) {
+      const part = String(remainder) + numericStr.slice(i, i + 7);
+      remainder = Number(part) % 97;
+    }
+    return remainder === 1;
+  }
+
+  function sanitizeCsvCell(val) {
+    return String(val || '').replace(/^"|"$/g, '').trim().replace(/^[=+\-@\t\r]+/, '');
+  }
+
   function getInitials(name) {
+    const clean = String(name || 'AS').replace(/\(.*?\)/g, '').trim();
+    if (!clean) return 'AS';
+    // If CJK (Chinese/Japanese/Korean) without spaces, take first 2 characters
+    if (/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(clean) && !/\s/.test(clean)) {
+      return clean.slice(0, 2);
+    }
     return (
-      String(name || 'AS')
-        .trim()
+      clean
         .split(/\s+/)
         .slice(0, 2)
         .map(w => (w[0] ? w[0].toUpperCase() : ''))
@@ -133,6 +566,9 @@
   function makeQrDataUrl(payload, cellSize, margin) {
     try {
       if (!payload || typeof qrcode !== 'function') return '';
+      if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      }
       const q = qrcode(0, 'L');
       q.addData(String(payload), 'Byte');
       q.make();
@@ -156,12 +592,18 @@
 
   function validUrl(s) {
     try {
-      const u = new URL(s);
+      const raw = String(s || '').trim();
+      if (!raw) return '';
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+        return '';
+      }
+      const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
       return ['https:', 'http:'].includes(u.protocol) ? u.href : '';
     } catch {
       return '';
     }
   }
+  const safeUrl = validUrl;
 
   function profile(p) {
     const inputEl = $('soc_' + p[0]);
@@ -246,32 +688,33 @@
     const container = $('bankAccountsList');
     if (!container) return;
     if (!Array.isArray(workspace.banks)) workspace.banks = [];
-    const isEn = val('language') === 'en';
+    const dict = getLangDict();
+    const isTr = (val('language') || 'tr') === 'tr';
     if ($('bankCountBadge')) {
-      $('bankCountBadge').textContent = workspace.banks.length + (isEn ? ' Banks' : ' Banka');
+      $('bankCountBadge').textContent = workspace.banks.length + ' ' + dict.banks;
     }
     container.innerHTML = workspace.banks
       .map((b, idx) => `
         <div class="as-bank-item-box" data-bank-idx="${idx}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:12.5px;color:#e7b52e">#${idx + 1} ${esc(b.bank || (isEn ? 'Bank Account' : 'Banka Hesabı'))} (${esc(b.currency || 'TRY')})</strong>
-            <button type="button" class="as-del-bank-btn" data-bank-idx="${idx}" style="padding:3px 8px;font-size:11px;background:#7f1d1d;border-color:#991b1b">🗑️ ${isEn ? 'Remove' : 'Sil'}</button>
+            <strong style="font-size:12.5px;color:#e7b52e">#${idx + 1} ${esc(b.bank || (isTr ? 'Banka Hesabı' : 'Bank Account'))} (${esc(b.currency || 'TRY')})</strong>
+            <button type="button" class="as-del-bank-btn" data-bank-idx="${idx}" style="padding:3px 8px;font-size:11px;background:#7f1d1d;border-color:#991b1b">🗑️ ${isTr ? 'Sil' : 'Remove'}</button>
           </div>
           <div class="two">
             <div>
-              <label>${isEn ? 'Bank Name' : 'Banka Adı'}</label>
-              <input class="as-bank-input" data-idx="${idx}" data-field="bank" value="${esc(b.bank || '')}" placeholder="Garanti BBVA">
+              <label>${isTr ? 'Banka Adı' : 'Bank Name'}</label>
+              <input class="as-bank-input" data-idx="${idx}" data-field="bank" value="${esc(b.bank || '')}" placeholder="Garanti BBVA / ICBC / Emirates NBD">
             </div>
             <div>
-              <label>${isEn ? 'Currency' : 'Döviz Cinsi'}</label>
+              <label>${isTr ? 'Döviz Cinsi' : 'Currency'}</label>
               <select class="as-bank-input" data-idx="${idx}" data-field="currency">
-                ${['TRY', 'EUR', 'USD', 'GBP', 'CHF'].map(cur => `<option value="${cur}" ${b.currency === cur ? 'selected' : ''}>${cur}</option>`).join('')}
+                ${['TRY', 'EUR', 'USD', 'GBP', 'CNY', 'AED', 'SAR', 'CHF', 'RUB', 'JPY'].map(cur => `<option value="${cur}" ${b.currency === cur ? 'selected' : ''}>${cur}</option>`).join('')}
               </select>
             </div>
           </div>
           <div class="two">
             <div>
-              <label>${isEn ? 'Branch Name / Code' : 'Şube Adı / Kodu'}</label>
+              <label>${isTr ? 'Şube Adı / Kodu' : 'Branch Name / Code'}</label>
               <input class="as-bank-input" data-idx="${idx}" data-field="branch" value="${esc(b.branch || '')}" placeholder="Levent Ticari">
             </div>
             <div>
@@ -279,10 +722,13 @@
               <input class="as-bank-input" data-idx="${idx}" data-field="swift" value="${esc(b.swift || '')}" placeholder="TGBATRISXXX">
             </div>
           </div>
-          <label>${isEn ? 'Account Holder (Legal Name)' : 'Hesap Sahibi (Resmi Unvan)'}</label>
+          <label>${dict.accountHolder}</label>
           <input class="as-bank-input" data-idx="${idx}" data-field="holder" value="${esc(b.holder || workspace.brand.company || '')}">
-          <label>IBAN</label>
-          <input class="as-bank-input" data-idx="${idx}" data-field="iban" value="${esc(b.iban || '')}" placeholder="TR00 0000 0000 0000 0000 0000 00">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            <label style="margin:0">IBAN / Account No</label>
+            <span class="as-iban-check-badge" style="font-size:11px;font-weight:700;color:${validateIbanMod97(b.iban) ? '#4ade80' : '#fbbf24'}">${validateIbanMod97(b.iban) ? '✓ ISO MOD-97 Geçerli' : '⚠️ IBAN Kontrol Basamağı'}</span>
+          </div>
+          <input class="as-bank-input" data-idx="${idx}" data-field="iban" value="${esc(b.iban || '')}" placeholder="TR33 0006 1005 1978 6457 8413 26">
         </div>
       `)
       .join('');
@@ -293,6 +739,15 @@
         const f = e.target.dataset.field;
         if (workspace.banks[i] && f) {
           workspace.banks[i][f] = e.target.value.trim();
+          if (f === 'iban') {
+            const box = e.target.closest('.as-bank-item-box');
+            const badge = box ? box.querySelector('.as-iban-check-badge') : null;
+            if (badge) {
+              const ok = validateIbanMod97(workspace.banks[i].iban);
+              badge.textContent = ok ? '✓ ISO MOD-97 Geçerli' : '⚠️ IBAN Kontrol Basamağı';
+              badge.style.color = ok ? '#4ade80' : '#fbbf24';
+            }
+          }
           render();
         }
       });
@@ -347,14 +802,14 @@
     workspace.profiles.forEach((p, idx) => {
       const opt = document.createElement('option');
       opt.value = p.id;
-      opt.textContent = (p.person || ('Personel #' + (idx + 1))) + (p.job ? ' — ' + p.job : '');
+      opt.textContent = (p.person || ('#' + (idx + 1))) + (p.job ? ' — ' + p.job : '');
       if (p.id === workspace.activeProfileId) opt.selected = true;
       sel.appendChild(opt);
     });
     const badge = $('profileCountBadge');
     if (badge) {
       const count = workspace.profiles.length;
-      badge.textContent = val('language') === 'en' ? count + (count === 1 ? ' Profile' : ' Profiles') : count + ' Profil';
+      badge.textContent = count + ' ' + getLangDict().profiles;
     }
     updateShortcodeDisplay();
     if ($('deleteProfile')) {
@@ -368,7 +823,7 @@
     Array.from(sel.options).forEach((opt, idx) => {
       const p = workspace.profiles[idx];
       if (p) {
-        opt.textContent = (p.person || ('Personel #' + (idx + 1))) + (p.job ? ' — ' + p.job : '');
+        opt.textContent = (p.person || ('#' + (idx + 1))) + (p.job ? ' — ' + p.job : '');
       }
     });
     updateShortcodeDisplay();
@@ -381,12 +836,17 @@
         .replace(/\r\n|\r|\n/g, '\\n')
         .replace(/[,;]/g, c => '\\' + c);
 
+    const fullPerson = val('person') + (val('personAlt') ? ' (' + val('personAlt') + ')' : '');
+    const fullCompany = val('company') + (val('companyAlt') ? ' / ' + val('companyAlt') : '');
+    const fullJob = val('job') + (val('jobAlt') ? ' / ' + val('jobAlt') : '');
+
     const lines = [
       'BEGIN:VCARD',
       'VERSION:3.0',
-      'FN:' + clean(val('person')),
-      'ORG:' + clean(val('company')),
-      'TITLE:' + clean(val('job')),
+      'CHARSET:UTF-8',
+      'FN:' + clean(fullPerson),
+      'ORG:' + clean(fullCompany),
+      'TITLE:' + clean(fullJob),
       val('phone') ? 'TEL;TYPE=WORK,VOICE:' + clean(val('phone')) : '',
       val('email') ? 'EMAIL:' + clean(val('email')) : '',
       validUrl(val('website')) ? 'URL:' + clean(validUrl(val('website'))) : '',
@@ -413,6 +873,9 @@
 
     try {
       if (!payload) throw new Error('Payload required');
+      if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs['UTF-8']) {
+        qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+      }
       const code = qrcode(0, 'L');
       code.addData(payload, 'Byte');
       code.make();
@@ -422,7 +885,7 @@
       lastQrDataUrl = '';
       qrMarkup =
         '<span class="qr" style="color:#333;font-size:10px;display:flex;align-items:center;justify-content:center;text-align:center">' +
-        (val('language') === 'en' ? 'QR unavailable: check URL' : 'QR oluşturulamadı: adresi kontrol edin') +
+        esc(getLangDict().qrError) +
         '</span>';
     }
     return qrMarkup;
@@ -434,10 +897,15 @@
   }
 
   function applyLanguageText() {
-    const l = val('language') || 'tr';
-    root.lang = l;
+    const cardLang = val('language') || 'tr';
+    const uiLang = val('uiLanguage') || 'tr';
+    const dict = getLangDict();
+    root.lang = uiLang;
+    root.setAttribute('data-card-dir', dict.dir);
+    // Decoupled UI Language (AWO-QS-02): Admin UI uses #uiLanguage (tr/en) while cards use #language (10 languages)
+    const uiKey = uiLang === 'en' ? 'en' : 'tr';
     root.querySelectorAll('[data-tr]').forEach(x => {
-      x.textContent = x.dataset[l];
+      x.textContent = x.dataset[uiKey] || x.dataset.tr;
     });
   }
 
@@ -445,13 +913,24 @@
     const brand = val('brand') || '#172e49';
     const accent = val('accent') || '#e7b52e';
     const tpl = val('sigTemplate') || 'classic';
+    const rtl = isRtlCard();
+    const dirAttr = rtl ? ' dir="rtl"' : '';
+    const alignAttr = rtl ? 'right' : 'left';
     const name = esc(val('person'));
+    const nameAlt = esc(val('personAlt'));
     const job = esc(val('job'));
+    const jobAlt = esc(val('jobAlt'));
     const company = esc(val('company'));
+    const companyAlt = esc(val('companyAlt'));
     const phone = esc(val('phone'));
     const email = esc(val('email'));
     const web = esc(val('website'));
     const addr = esc(val('address'));
+
+    const nameBlock = name + (nameAlt ? ' <span style="font-size:13px;font-weight:normal;opacity:0.85">(' + nameAlt + ')</span>' : '');
+    const jobBlock = job + (jobAlt ? ' · ' + jobAlt : '');
+    const companyBlock = company + (companyAlt ? ' <span style="font-weight:normal;opacity:0.88">(' + companyAlt + ')</span>' : '');
+
     const badges = socialHtml().replace(
       /<span>/g,
       '<span style="display:inline-block;margin:2px;padding:4px 6px;border-radius:3px;background:' +
@@ -459,24 +938,43 @@
         ';color:white;font-size:11px;font-weight:bold">'
     );
 
+    let campaignBannerHtml = '';
+    try {
+      const rawBanner = localStorage.getItem('awosign_campaign_banner_v1');
+      if (rawBanner) {
+        const bObj = JSON.parse(rawBanner);
+        if (bObj && bObj.enabled && bObj.dataUrl) {
+          const targetHref = validUrl(bObj.website) || validUrl(web) || 'https://awoscan.com';
+          campaignBannerHtml =
+            '<div style="margin-top:8px;max-width:600px"><a href="' +
+            targetHref +
+            '" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none"><img src="' +
+            bObj.dataUrl +
+            '" alt="' +
+            esc(bObj.occasionName || 'Kampanya') +
+            '" width="600" style="display:block;max-width:100%;height:auto;border-radius:6px;border:0"></a></div>';
+        }
+      }
+    } catch (_e) {}
+
     if (tpl === 'compact') {
       return (
-        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:520px;max-width:100%;font-family:Arial,Helvetica,sans-serif;color:#15263c;background:#fff;border-top:4px solid ' +
+        '<table role="presentation"' + dirAttr + ' cellpadding="0" cellspacing="0" border="0" style="width:520px;max-width:100%;font-family:' + CJK_ARABIC_FONT + ';color:#15263c;background:#fff;border-top:4px solid ' +
         brand +
         ';border-bottom:2px solid ' +
         accent +
         '"><tr><td style="padding:14px 16px;vertical-align:middle;width:130px">' +
         logoHtml('max-width:115px;max-height:70px;width:auto;height:auto', true) +
-        '</td><td style="padding:14px 16px;font-size:12px;line-height:1.5"><strong style="font-size:16px;color:' +
+        '</td><td style="padding:14px 16px;font-size:12px;line-height:1.5;text-align:' + alignAttr + '"><strong style="font-size:16px;color:' +
         brand +
         '">' +
-        name +
+        nameBlock +
         '</strong> · <span style="color:#475569;font-weight:bold">' +
-        job +
+        jobBlock +
         '</span><br><span style="color:' +
         brand +
         ';font-weight:bold">' +
-        company +
+        companyBlock +
         '</span><br>' +
         phone +
         ' · ' +
@@ -485,7 +983,8 @@
         web +
         '<div style="margin-top:6px">' +
         badges +
-        '</div></td></tr></table>'
+        '</div></td></tr></table>' +
+        campaignBannerHtml
       );
     }
 
@@ -494,19 +993,19 @@
         ? '<img src="' + lastQrDataUrl + '" alt="QR" style="width:78px;height:78px;display:block;border:1px solid #e2e8f0;padding:3px;border-radius:4px">'
         : '';
       return (
-        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:Arial,Helvetica,sans-serif;color:#15263c;background:#fff;border:1px solid #dbe3ec;border-radius:6px;overflow:hidden"><tr style="background:' +
+        '<table role="presentation"' + dirAttr + ' cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:' + CJK_ARABIC_FONT + ';color:#15263c;background:#fff;border:1px solid #dbe3ec;border-radius:6px;overflow:hidden"><tr style="background:' +
         brand +
         ';color:#fff"><td colspan="2" style="padding:12px 18px;border-bottom:3px solid ' +
         accent +
-        '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td><strong style="font-size:18px;color:#fff">' +
-        name +
+        '"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="text-align:' + alignAttr + '"><strong style="font-size:18px;color:#fff">' +
+        nameBlock +
         '</strong><br><span style="font-size:12px;color:#dbe7f5">' +
-        job +
+        jobBlock +
         ' · ' +
-        company +
-        '</span></td><td align="right">' +
+        companyBlock +
+        '</span></td><td align="' + (rtl ? 'left' : 'right') + '">' +
         logoHtml('max-width:110px;max-height:46px;width:auto;height:auto', true) +
-        '</td></tr></table></td></tr><tr><td style="padding:14px 18px;font-size:12px;line-height:1.6;vertical-align:middle">' +
+        '</td></tr></table></td></tr><tr><td style="padding:14px 18px;font-size:12px;line-height:1.6;vertical-align:middle;text-align:' + alignAttr + '">' +
         '📞 ' +
         phone +
         '<br>✉️ ' +
@@ -517,23 +1016,26 @@
         addr +
         '<div style="margin-top:8px">' +
         badges +
-        '</div></td><td style="padding:14px 18px;width:96px;vertical-align:middle" align="right">' +
+        '</div></td><td style="padding:14px 18px;width:96px;vertical-align:middle" align="' + (rtl ? 'left' : 'right') + '">' +
         qrImg +
-        '</td></tr></table>'
+        '</td></tr></table>' +
+        campaignBannerHtml
       );
     }
 
+    const borderSide = rtl ? 'border-right:2px solid ' : 'border-left:2px solid ';
     return (
-      '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:Arial,Helvetica,sans-serif;color:#15263c;background:#fff"><tr><td style="width:170px;padding:18px;vertical-align:middle">' +
+      '<table role="presentation"' + dirAttr + ' cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;font-family:' + CJK_ARABIC_FONT + ';color:#15263c;background:#fff"><tr><td style="width:170px;padding:18px;vertical-align:middle">' +
       logoHtml('max-width:150px;max-height:100px;width:auto;height:auto', true) +
-      '</td><td style="padding:18px;border-left:2px solid ' +
+      '</td><td style="padding:18px;' +
+      borderSide +
       accent +
-      ';font-size:12px;line-height:1.6"><strong style="font-size:19px">' +
-      name +
+      ';font-size:12px;line-height:1.6;text-align:' + alignAttr + '"><strong style="font-size:19px">' +
+      nameBlock +
       '</strong><br>' +
-      job +
+      jobBlock +
       '<br>' +
-      company +
+      companyBlock +
       '<br>' +
       phone +
       '<br>' +
@@ -542,22 +1044,24 @@
       web +
       '<div style="margin-top:8px">' +
       badges +
-      '</div></td></tr><tr><td colspan="2" style="padding:12px 18px;border-top:1px solid #ddd;font-size:11px">' +
+      '</div></td></tr><tr><td colspan="2" style="padding:12px 18px;border-top:1px solid #ddd;font-size:11px;text-align:' + alignAttr + '">' +
       addr +
-      '</td></tr></table>'
+      '</td></tr></table>' +
+      campaignBannerHtml
     );
   }
 
   /**
-   * Build Vertical CR80 (54x86mm) Staff ID Badge Front & Back HTML
+   * Build Vertical CR80 (54x86mm) Staff ID Badge Front & Back HTML (10-Language + Bilingual)
    */
   function buildBadgeFrontHtml(p, br) {
     const activeLogo = br.logo || validUrl(br.logoUrl);
     const logoImg = activeLogo
       ? `<img src="${esc(activeLogo)}" alt="Logo" style="max-height:6.5mm;max-width:32mm;object-fit:contain;display:block;margin:0.8mm auto">`
       : '';
-    const photoHtml = p.photo
-      ? `<img src="${esc(p.photo)}" alt="${esc(p.person)}">`
+    const activePhoto = p.photoUrl ? safeUrl(p.photoUrl) : p.photo;
+    const photoHtml = activePhoto
+      ? `<img src="${esc(activePhoto)}" alt="${esc(p.person)}">`
       : `<span>${esc(getInitials(p.person))}</span>`;
 
     return `
@@ -565,27 +1069,32 @@
         <div class="as-cr80-slot"></div>
         ${logoImg}
         <div style="font-size:7.3pt;font-weight:800;letter-spacing:0.3px">${esc(br.company)}</div>
+        ${br.companyAlt ? `<div style="font-size:5.6pt;color:#dbe7f5;margin-top:0.3mm">${esc(br.companyAlt)}</div>` : ''}
       </div>
       <div style="padding:1mm 3mm;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center">
         <div class="as-cr80-photo" style="border-color:${esc(br.accent || '#e7b52e')};color:${esc(br.brand || '#172e49')}">
           ${photoHtml}
         </div>
-        <div style="font-size:10.8pt;font-weight:800;color:#0f172a;line-height:1.15">${esc(p.person)}</div>
-        <div style="font-size:7.4pt;font-weight:700;color:#334155;margin-top:0.7mm">${esc(p.job)}</div>
-        <div style="font-size:6.6pt;color:#64748b;margin-top:0.5mm">${esc(p.department || '')}</div>
-        <div style="display:flex;gap:1.5mm;margin-top:2mm;font-size:6.3pt;font-weight:700;flex-wrap:wrap;justify-content:center">
-          <span style="background:#f1f5f9;border:0.2mm solid #cbd5e1;padding:0.7mm 1.5mm;border-radius:1mm">ID: ${esc(p.staffNo || 'PER-001')}</span>
-          <span style="background:#fee2e2;color:#991b1b;border:0.2mm solid #fca5a5;padding:0.7mm 1.5mm;border-radius:1mm">🩸 ${esc(p.blood || 'A Rh (+)')}</span>
+        <div style="font-size:10.5pt;font-weight:800;color:#0f172a;line-height:1.15">${esc(p.person)}</div>
+        ${p.personAlt ? `<div style="font-size:7.2pt;font-weight:700;color:#475569;margin-top:0.3mm">${esc(p.personAlt)}</div>` : ''}
+        <div style="font-size:7.3pt;font-weight:700;color:#334155;margin-top:0.6mm">${esc(p.job)}</div>
+        ${p.jobAlt ? `<div style="font-size:6.2pt;color:#64748b">${esc(p.jobAlt)}</div>` : ''}
+        <div style="font-size:6.4pt;color:#64748b;margin-top:0.4mm">${esc(p.department || '')}</div>
+        <div style="display:flex;gap:1.5mm;margin-top:1.8mm;font-size:6.2pt;font-weight:700;flex-wrap:wrap;justify-content:center">
+          <span style="background:#f1f5f9;border:0.2mm solid #cbd5e1;padding:0.6mm 1.4mm;border-radius:1mm">ID: ${esc(p.staffNo || 'PER-001')}</span>
+          <span style="background:#fee2e2;color:#991b1b;border:0.2mm solid #fca5a5;padding:0.6mm 1.4mm;border-radius:1mm">🩸 ${esc(p.blood || 'A Rh (+)')}</span>
         </div>
       </div>
-      <div style="background:${esc(br.accent || '#e7b52e')};color:#0f172a;font-weight:800;font-size:7.4pt;padding:1.6mm;letter-spacing:0.6px;text-transform:uppercase">
+      <div style="background:${esc(br.accent || '#e7b52e')};color:#0f172a;font-weight:800;font-size:7.2pt;padding:1.5mm;letter-spacing:0.5px;text-transform:uppercase">
         ${esc(p.roleBadge || 'PERSONEL')}
       </div>
     `;
   }
 
   function buildBadgeBackHtml(p, br) {
-    const qrPayload = `ID:${p.staffNo || 'PER-001'}|${p.person}|${p.job}|${br.company}|KAN:${p.blood || 'A Rh (+)'}|TEL:${p.phone}`;
+    const dict = getLangDict();
+    const rtl = isRtlCard();
+    const qrPayload = `ID:${p.staffNo || 'PER-001'}|${p.person}|${p.job}|${br.company}|BLOOD:${p.blood || 'A Rh (+)'}|TEL:${p.phone}`;
     const qrUrl = makeQrDataUrl(qrPayload, 3, 2);
     const qrImg = qrUrl
       ? `<img src="${qrUrl}" alt="QR" style="width:19mm;height:19mm;object-fit:contain;border:0.2mm solid #cbd5e1;border-radius:1mm;padding:0.6mm;background:#fff">`
@@ -594,19 +1103,19 @@
     return `
       <div style="background:${esc(br.brand || '#172e49')};color:#fff;padding:2.4mm;border-bottom:1.2mm solid ${esc(br.accent || '#e7b52e')}">
         <div class="as-cr80-slot"></div>
-        <div style="font-size:6.8pt;font-weight:800">KURUMSAL KİMLİK &amp; GİRİŞ KARTI</div>
+        <div style="font-size:6.6pt;font-weight:800">${esc(dict.badgeBackTitle)}</div>
       </div>
-      <div style="padding:2.2mm 3.2mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
+      <div style="padding:2.2mm 3.2mm;flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center" dir="${rtl ? 'rtl' : 'ltr'}">
         <div>
           ${qrImg}
           <div style="font-size:5.8pt;color:#475569;margin-top:0.4mm">${esc(p.staffNo || 'PER-001')}</div>
         </div>
-        <div style="width:100%;text-align:left;font-size:6.3pt;background:#f8fafc;border:0.2mm solid #cbd5e1;border-radius:1.2mm;padding:1.6mm;line-height:1.35">
-          <div><b>Tel:</b> ${esc(p.phone || '-')}</div>
-          <div><b>Kan Grubu:</b> <span style="color:#b91c1c;font-weight:700">${esc(p.blood || 'A Rh (+)')}</span></div>
-          <div><b>Acil / İSG:</b> ${esc(br.emergency || '-')}</div>
+        <div style="width:100%;text-align:${rtl ? 'right' : 'left'};font-size:6.2pt;background:#f8fafc;border:0.2mm solid #cbd5e1;border-radius:1.2mm;padding:1.6mm;line-height:1.35">
+          <div><b>${esc(dict.tel)}:</b> ${esc(p.phone || '-')}</div>
+          <div><b>${esc(dict.blood)}:</b> <span style="color:#b91c1c;font-weight:700">${esc(p.blood || 'A Rh (+)')}</span></div>
+          <div><b>${esc(dict.emergency)}:</b> ${esc(br.emergency || '-')}</div>
         </div>
-        <div style="font-size:5.5pt;color:#475569;line-height:1.26;text-align:center">
+        <div style="font-size:5.4pt;color:#475569;line-height:1.26;text-align:center">
           ${esc(br.badgeRules || '')}
         </div>
       </div>
@@ -617,13 +1126,13 @@
   }
 
   /**
-   * Render Company Invoice & Bank / IBAN Cards inside Tab 5
+   * Render Company Invoice & Bank / IBAN Cards inside Tab 5 (10-Language + RTL)
    */
   function renderBillingCardsTab() {
     const grid = $('billingCardsGrid');
     if (!grid) return;
     const mode = $('billingFilterMode') ? $('billingFilterMode').value : 'all';
-    const isEn = val('language') === 'en';
+    const dict = getLangDict();
     const br = workspace.brand;
     const activeLogo = logo || validUrl(br.logoUrl);
     const logoSmall = activeLogo
@@ -633,35 +1142,36 @@
     const cardsHtml = [];
 
     if (mode === 'all' || mode === 'invoice') {
-      const invQrData = `${br.company} | VD:${br.taxOffice} | VKN:${br.taxId} | MERSIS:${br.mersis}`;
+      const invQrData = `${br.company} | TAX:${br.taxOffice} | ID:${br.taxId} | REG:${br.mersis}`;
       const invQrUrl = makeQrDataUrl(invQrData, 3, 2);
       const rows = [
-        [isEn ? 'Tax Office' : 'Vergi Dairesi', br.taxOffice],
-        [isEn ? 'Tax ID / VKN' : 'Vergi No / VKN', br.taxId],
-        ['MERSİS No', br.mersis],
-        ['KEP / E-Fatura', br.kep],
-        [isEn ? 'Address' : 'Fatura Adresi', br.address],
-        [isEn ? 'Accounting' : 'Muhasebe', [br.billingPhone, br.billingEmail].filter(Boolean).join(' · ')]
+        [dict.taxOffice, br.taxOffice],
+        [dict.taxId, br.taxId],
+        [dict.mersis, br.mersis],
+        [dict.kep, br.kep],
+        [dict.address, br.address],
+        [dict.accounting, [br.billingPhone, br.billingEmail].filter(Boolean).join(' · ')]
       ].filter(r => r[1]);
 
       cardsHtml.push(`
         <div class="cardwrap">
-          <h3>${isEn ? 'INVOICE DETAILS CARD (85 × 55 mm)' : 'FATURA KÜNYE KARTI (85 × 55 mm)'}</h3>
+          <h3>${esc(dict.invoiceCardTitle)}</h3>
           <div class="as-billing-card" id="billingInvoiceCard">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:2mm">
               <div>
                 ${logoSmall}
-                <div style="font-size:8.5pt;font-weight:800;line-height:1.15">${esc(br.company)}</div>
-                <div style="font-size:6pt;color:${esc(br.accent)};font-weight:800;letter-spacing:0.4px;margin-top:0.4mm">${isEn ? 'OFFICIAL INVOICE INFORMATION' : 'RESMİ FATURA BİLGİLERİ'}</div>
+                <div style="font-size:8.3pt;font-weight:800;line-height:1.15">${esc(br.company)}</div>
+                ${br.companyAlt ? `<div style="font-size:6.2pt;color:#dbe7f5">${esc(br.companyAlt)}</div>` : ''}
+                <div style="font-size:5.8pt;color:${esc(br.accent)};font-weight:800;letter-spacing:0.3px;margin-top:0.4mm">${esc(dict.officialInvoiceInfo)}</div>
               </div>
               ${invQrUrl ? `<img src="${invQrUrl}" alt="QR" style="width:14.5mm;height:14.5mm;background:#fff;padding:0.6mm;border-radius:1mm;flex-shrink:0">` : ''}
             </div>
-            <div style="margin-top:1.2mm">
+            <div style="margin-top:1mm">
               ${rows.map(r => `<div class="as-billing-row"><span>${esc(r[0])}</span><strong>${esc(r[1])}</strong></div>`).join('')}
             </div>
           </div>
           <div class="buttons" style="margin-top:6px">
-            <button type="button" class="as-copy-inline-btn" data-copy="${esc(br.taxId || '')}">📋 ${isEn ? 'Copy Tax ID' : 'Vergi No Kopyala'}</button>
+            <button type="button" class="as-copy-inline-btn" data-copy="${esc(br.taxId || '')}">📋 ${esc(dict.copyTaxId)}</button>
           </div>
         </div>
       `);
@@ -674,7 +1184,7 @@
         const bQrUrl = makeQrDataUrl(`IBAN:${cleanIban}\n${b.holder || br.company}\n${b.bank}`, 3, 2);
         cardsHtml.push(`
           <div class="cardwrap">
-            <h3>#${idx + 1} ${esc(b.bank || 'Banka')} (${esc(b.currency || 'TRY')}) — 85 × 55 mm</h3>
+            <h3>#${idx + 1} ${esc(b.bank || 'Bank')} (${esc(b.currency || 'TRY')}) — 85 × 55 mm</h3>
             <div class="as-billing-card">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:2mm">
                 <div>
@@ -685,16 +1195,16 @@
                 ${bQrUrl ? `<img src="${bQrUrl}" alt="QR" style="width:14.5mm;height:14.5mm;background:#fff;padding:0.6mm;border-radius:1mm;flex-shrink:0">` : ''}
               </div>
               <div>
-                <div class="as-billing-row"><span>${isEn ? 'Account Holder' : 'Hesap Sahibi'}</span><strong>${esc(b.holder || br.company)}</strong></div>
+                <div class="as-billing-row"><span>${esc(dict.accountHolder)}</span><strong>${esc(b.holder || br.company)}</strong></div>
                 ${b.swift ? `<div class="as-billing-row"><span>SWIFT / BIC</span><strong>${esc(b.swift)}</strong></div>` : ''}
-                <div style="margin-top:1.5mm;background:rgba(0,0,0,0.28);padding:1.4mm 2mm;border-radius:1.2mm;border-left:0.9mm solid ${esc(br.accent)}">
-                  <div style="font-size:5.5pt;color:#cbd9ea">IBAN (${esc(b.currency || 'TRY')})</div>
-                  <div style="font-family:monospace;font-size:7.6pt;font-weight:800;color:${esc(br.accent)};letter-spacing:0.3px">${esc(fmtIban)}</div>
+                <div style="margin-top:1.5mm;background:rgba(0,0,0,0.28);padding:1.4mm 2mm;border-radius:1.2mm;border-left:0.9mm solid ${esc(br.accent)}" dir="ltr">
+                  <div style="font-size:5.5pt;color:#cbd9ea;text-align:left">IBAN (${esc(b.currency || 'TRY')})</div>
+                  <div style="font-family:monospace;font-size:7.6pt;font-weight:800;color:${esc(br.accent)};letter-spacing:0.3px;text-align:left">${esc(fmtIban)}</div>
                 </div>
               </div>
             </div>
             <div class="buttons" style="margin-top:6px">
-              <button type="button" class="as-copy-inline-btn" data-copy="${esc(cleanIban)}">📋 ${isEn ? 'Copy IBAN' : 'IBAN Kopyala'}</button>
+              <button type="button" class="as-copy-inline-btn" data-copy="${esc(cleanIban)}">📋 ${esc(dict.copyIban)}</button>
             </div>
           </div>
         `);
@@ -708,7 +1218,7 @@
         if (!txt) return;
         try {
           await navigator.clipboard.writeText(txt);
-          setStatus((isEn ? 'Copied to clipboard: ' : 'Panoya kopyalandı: ') + txt);
+          setStatus(dict.copied + txt);
         } catch (_e) {}
       };
     });
@@ -717,12 +1227,17 @@
   function render() {
     syncFormToWorkspace();
     applyTheme();
+    const dict = getLangDict();
+    root.setAttribute('data-card-dir', dict.dir);
     root.style.setProperty('--brand', val('brand') || '#172e49');
     root.style.setProperty('--accent', val('accent') || '#e7b52e');
 
     const name = esc(val('person'));
+    const nameAlt = esc(val('personAlt'));
     const company = esc(val('company'));
+    const companyAlt = esc(val('companyAlt'));
     const job = esc(val('job'));
+    const jobAlt = esc(val('jobAlt'));
     const phone = esc(val('phone'));
     const email = esc(val('email'));
     const web = esc(val('website'));
@@ -736,9 +1251,10 @@
 
     if ($('front')) {
       $('front').innerHTML =
-        logoHtml('max-width:55%;max-height:85px;object-fit:contain', false) +
+        logoHtml('max-width:55%;max-height:80px;object-fit:contain', false) +
         '<strong>' +
         company +
+        (companyAlt ? '<span class="as-alt-sub">' + companyAlt + '</span>' : '') +
         '</strong><small>' +
         web +
         '</small>';
@@ -749,12 +1265,15 @@
       $('back').innerHTML =
         '<div class="details"><strong>' +
         name +
+        (nameAlt ? ' <span style="font-size:9pt;font-weight:600;color:#334155">(' + nameAlt + ')</span>' : '') +
         '</strong><br>' +
         job +
+        (jobAlt ? '<br><span style="color:#475569;font-weight:600">' + jobAlt + '</span>' : '') +
         '<br>' +
         company +
+        (companyAlt ? ' · ' + companyAlt : '') +
         '<br>' +
-        phone +
+        '<span dir="ltr" style="display:inline-block">' + phone + '</span>' +
         '<br>' +
         email +
         '<br>' +
@@ -774,12 +1293,15 @@
         logoHtml('max-width:100px;max-height:70px;object-fit:contain', false) +
         '<br><strong>' +
         name +
+        (nameAlt ? ' <span style="font-size:15px;font-weight:600;color:#dbe7f5">(' + nameAlt + ')</span>' : '') +
         '</strong><br>' +
         job +
+        (jobAlt ? ' · ' + jobAlt : '') +
         '<br>' +
         company +
+        (companyAlt ? ' (' + companyAlt + ')' : '') +
         '<br>' +
-        phone +
+        '<span dir="ltr" style="display:inline-block">' + phone + '</span>' +
         '<br>' +
         email +
         '<br>' +
@@ -829,9 +1351,12 @@
 
   function vcf() {
     download('awosign-contact.vcf', buildVCardPayload(false), 'text/vcard;charset=utf-8');
-    setStatus(val('language') === 'en' ? 'VCF contact card downloaded.' : 'VCF rehber kartı indirildi.');
+    setStatus('VCF (UTF-8) downloaded.');
   }
 
+  /**
+   * High-DPI Canvas Renderer for 85x55mm Front & Back Business Cards (Supports Chinese CJK, Arabic RTL & Bilingual Lines)
+   */
   async function renderPrintFaceToPngBlob(face, withBleedAndCrop) {
     const scale = withBleedAndCrop ? 2 : 1;
     const trimW = 1004 * scale;
@@ -846,6 +1371,7 @@
 
     const brand = val('brand') || '#172e49';
     const accent = val('accent') || '#e7b52e';
+    const rtl = isRtlCard();
     const originX = marginPx;
     const originY = marginPx;
 
@@ -858,77 +1384,103 @@
       ctx.fillStyle = accent;
       ctx.fillRect(originX - bleedPx, originY - bleedPx, trimW + bleedPx * 2, Math.round(18 * scale) + bleedPx);
 
-      let centerY = originY + Math.round(trimH * 0.42);
+      let centerY = originY + Math.round(trimH * 0.40);
       const activeLogo = logo || validUrl(val('logoUrl'));
       if (activeLogo) {
         try {
           const img = await loadImage(activeLogo);
-          const maxW = 520 * scale;
-          const maxH = 220 * scale;
+          const maxW = 500 * scale;
+          const maxH = 200 * scale;
           const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
           const drawW = img.width * ratio;
           const drawH = img.height * ratio;
-          ctx.drawImage(img, originX + (trimW - drawW) / 2, originY + Math.round(135 * scale), drawW, drawH);
-          centerY = originY + Math.round(155 * scale) + drawH + Math.round(55 * scale);
+          ctx.drawImage(img, originX + (trimW - drawW) / 2, originY + Math.round(115 * scale), drawW, drawH);
+          centerY = originY + Math.round(135 * scale) + drawH + Math.round(52 * scale);
         } catch (_e) {}
       }
 
+      const maxFrontW = Math.round(880 * scale);
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
-      ctx.font = `bold ${Math.round(52 * scale)}px Arial, sans-serif`;
-      ctx.fillText(val('company'), originX + trimW / 2, centerY);
+      ctx.font = `bold ${Math.round(46 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText(val('company'), originX + trimW / 2, centerY, maxFrontW);
+
+      if (val('companyAlt')) {
+        centerY += Math.round(42 * scale);
+        ctx.fillStyle = '#e7b52e';
+        ctx.font = `bold ${Math.round(30 * scale)}px ${CJK_ARABIC_FONT}`;
+        ctx.fillText(val('companyAlt'), originX + trimW / 2, centerY, maxFrontW);
+      }
 
       ctx.fillStyle = '#dbe7f5';
-      ctx.font = `${Math.round(28 * scale)}px Arial, sans-serif`;
-      ctx.fillText(val('website'), originX + trimW / 2, centerY + Math.round(48 * scale));
+      ctx.font = `${Math.round(26 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText(val('website'), originX + trimW / 2, centerY + Math.round(44 * scale), maxFrontW);
     } else {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(originX - bleedPx, originY - bleedPx, trimW + bleedPx * 2, trimH + bleedPx * 2);
       ctx.fillStyle = accent;
-      ctx.fillRect(originX - bleedPx, originY - bleedPx, Math.round(22 * scale) + bleedPx, trimH + bleedPx * 2);
+      if (rtl) {
+        ctx.fillRect(originX + trimW - Math.round(22 * scale), originY - bleedPx, Math.round(22 * scale) + bleedPx, trimH + bleedPx * 2);
+      } else {
+        ctx.fillRect(originX - bleedPx, originY - bleedPx, Math.round(22 * scale) + bleedPx, trimH + bleedPx * 2);
+      }
 
-      const padX = originX + Math.round(68 * scale);
-      let curY = originY + Math.round(115 * scale);
+      const textX = rtl ? (originX + trimW - Math.round(68 * scale)) : (originX + Math.round(68 * scale));
+      const maxBackW = Math.round(610 * scale);
+      let curY = originY + Math.round(100 * scale);
 
-      ctx.textAlign = 'left';
+      ctx.direction = rtl ? 'rtl' : 'ltr';
+      ctx.textAlign = rtl ? 'right' : 'left';
       ctx.fillStyle = '#102032';
-      ctx.font = `bold ${Math.round(46 * scale)}px Arial, sans-serif`;
-      ctx.fillText(val('person'), padX, curY);
+      ctx.font = `bold ${Math.round(44 * scale)}px ${CJK_ARABIC_FONT}`;
+      const fullPerson = val('person') + (val('personAlt') ? '  ' + val('personAlt') : '');
+      ctx.fillText(fullPerson, textX, curY, maxBackW);
+
+      curY += Math.round(40 * scale);
+      ctx.fillStyle = '#243f5d';
+      ctx.font = `bold ${Math.round(27 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText(val('job') + (val('company') ? ' · ' + val('company') : ''), textX, curY, maxBackW);
+
+      if (val('jobAlt') || val('companyAlt')) {
+        curY += Math.round(34 * scale);
+        ctx.fillStyle = '#475569';
+        ctx.font = `bold ${Math.round(24 * scale)}px ${CJK_ARABIC_FONT}`;
+        ctx.fillText([val('jobAlt'), val('companyAlt')].filter(Boolean).join(' · '), textX, curY, maxBackW);
+      }
 
       curY += Math.round(42 * scale);
-      ctx.fillStyle = '#243f5d';
-      ctx.font = `bold ${Math.round(29 * scale)}px Arial, sans-serif`;
-      ctx.fillText(val('job') + (val('company') ? ' · ' + val('company') : ''), padX, curY);
-
-      curY += Math.round(46 * scale);
       ctx.fillStyle = '#15263c';
-      ctx.font = `${Math.round(27 * scale)}px Arial, sans-serif`;
+      ctx.font = `${Math.round(25 * scale)}px ${CJK_ARABIC_FONT}`;
       [val('phone'), val('email'), val('website'), val('address')].filter(Boolean).forEach(line => {
-        ctx.fillText(line.slice(0, 52), padX, curY);
-        curY += Math.round(38 * scale);
+        ctx.fillText(line.slice(0, 64), textX, curY, maxBackW);
+        curY += Math.round(35 * scale);
       });
 
       const activeSocials = platforms.filter(p => $('check_' + p[0]) && $('check_' + p[0]).checked && profile(p));
       if (activeSocials.length) {
-        let socX = padX;
-        const socY = originY + trimH - Math.round(75 * scale);
-        ctx.font = `bold ${Math.round(22 * scale)}px Arial, sans-serif`;
+        let socX = rtl ? (textX - Math.round(42 * scale)) : textX;
+        const socY = originY + trimH - Math.round(72 * scale);
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
+        ctx.font = `bold ${Math.round(22 * scale)}px ${CJK_ARABIC_FONT}`;
         activeSocials.forEach(p => {
           const badge = p[1];
           const w = Math.max(Math.round(42 * scale), ctx.measureText(badge).width + Math.round(24 * scale));
           ctx.fillStyle = brand;
-          ctx.fillRect(socX, socY, w, Math.round(38 * scale));
+          const drawX = rtl ? (socX - w + Math.round(42 * scale)) : socX;
+          ctx.fillRect(drawX, socY, w, Math.round(38 * scale));
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(badge, socX + Math.round(11 * scale), socY + Math.round(26 * scale));
-          socX += w + Math.round(10 * scale);
+          ctx.fillText(badge, drawX + Math.round(11 * scale), socY + Math.round(26 * scale));
+          socX += rtl ? -(w + Math.round(10 * scale)) : (w + Math.round(10 * scale));
         });
       }
 
       if (lastQrDataUrl) {
         try {
           const qImg = await loadImage(lastQrDataUrl);
-          const qSize = Math.round(255 * scale);
-          ctx.drawImage(qImg, originX + trimW - Math.round(55 * scale) - qSize, originY + (trimH - qSize) / 2, qSize, qSize);
+          const qSize = Math.round(248 * scale);
+          const qrX = rtl ? (originX + Math.round(55 * scale)) : (originX + trimW - Math.round(55 * scale) - qSize);
+          ctx.drawImage(qImg, qrX, originY + (trimH - qSize) / 2, qSize, qSize);
         } catch (_e) {}
       }
     }
@@ -956,7 +1508,7 @@
   }
 
   /**
-   * High-DPI Canvas Renderer for CR80 Vertical Staff ID Badge (54x86 mm)
+   * High-DPI Canvas Renderer for CR80 Vertical Staff ID Badge (54x86 mm — CJK & Arabic Ready)
    */
   async function exportBadgeCanvasPng(highDpiBleed) {
     const scale = highDpiBleed ? 2 : 1;
@@ -976,18 +1528,23 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = br.brand || '#172e49';
-    ctx.fillRect(margin, margin, w, Math.round(210 * scale));
+    ctx.fillRect(margin, margin, w, Math.round(215 * scale));
     ctx.fillStyle = br.accent || '#e7b52e';
-    ctx.fillRect(margin, margin + Math.round(210 * scale), w, Math.round(18 * scale));
+    ctx.fillRect(margin, margin + Math.round(215 * scale), w, Math.round(18 * scale));
 
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.font = `bold ${Math.round(28 * scale)}px Arial, sans-serif`;
-    ctx.fillText((br.company || '').slice(0, 28), margin + w / 2, margin + Math.round(150 * scale));
+    ctx.font = `bold ${Math.round(27 * scale)}px ${CJK_ARABIC_FONT}`;
+    ctx.fillText((br.company || '').slice(0, 32), margin + w / 2, margin + Math.round(140 * scale));
+    if (br.companyAlt) {
+      ctx.fillStyle = '#dbe7f5';
+      ctx.font = `${Math.round(21 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText((br.companyAlt || '').slice(0, 36), margin + w / 2, margin + Math.round(180 * scale));
+    }
 
     const cx = margin + w / 2;
-    const cy = margin + Math.round(410 * scale);
-    const r = Math.round(135 * scale);
+    const cy = margin + Math.round(405 * scale);
+    const r = Math.round(132 * scale);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fillStyle = '#e2e8f0';
@@ -996,9 +1553,10 @@
     ctx.strokeStyle = br.accent || '#e7b52e';
     ctx.stroke();
 
-    if (p.photo) {
+    const activeBadgePhoto = p.photoUrl ? safeUrl(p.photoUrl) : p.photo;
+    if (activeBadgePhoto) {
       try {
-        const pImg = await loadImage(p.photo);
+        const pImg = await loadImage(activeBadgePhoto);
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, r - Math.round(6 * scale), 0, Math.PI * 2);
@@ -1008,30 +1566,46 @@
       } catch (_e) {}
     } else {
       ctx.fillStyle = br.brand || '#172e49';
-      ctx.font = `bold ${Math.round(78 * scale)}px Arial, sans-serif`;
+      ctx.font = `bold ${Math.round(74 * scale)}px ${CJK_ARABIC_FONT}`;
       ctx.fillText(getInitials(p.person), cx, cy + Math.round(26 * scale));
     }
 
     ctx.fillStyle = '#0f172a';
-    ctx.font = `bold ${Math.round(46 * scale)}px Arial, sans-serif`;
-    ctx.fillText(p.person || '', cx, margin + Math.round(625 * scale));
+    ctx.font = `bold ${Math.round(44 * scale)}px ${CJK_ARABIC_FONT}`;
+    ctx.fillText(p.person || '', cx, margin + Math.round(615 * scale));
+
+    let nextY = margin + Math.round(660 * scale);
+    if (p.personAlt) {
+      ctx.fillStyle = '#475569';
+      ctx.font = `bold ${Math.round(28 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText(p.personAlt, cx, nextY);
+      nextY += Math.round(40 * scale);
+    }
 
     ctx.fillStyle = '#334155';
-    ctx.font = `bold ${Math.round(30 * scale)}px Arial, sans-serif`;
-    ctx.fillText(p.job || '', cx, margin + Math.round(675 * scale));
+    ctx.font = `bold ${Math.round(29 * scale)}px ${CJK_ARABIC_FONT}`;
+    ctx.fillText(p.job || '', cx, nextY);
+    nextY += Math.round(38 * scale);
+
+    if (p.jobAlt) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = `${Math.round(24 * scale)}px ${CJK_ARABIC_FONT}`;
+      ctx.fillText(p.jobAlt, cx, nextY);
+      nextY += Math.round(34 * scale);
+    }
 
     ctx.fillStyle = '#64748b';
-    ctx.font = `${Math.round(26 * scale)}px Arial, sans-serif`;
-    ctx.fillText(p.department || '', cx, margin + Math.round(720 * scale));
+    ctx.font = `${Math.round(24 * scale)}px ${CJK_ARABIC_FONT}`;
+    ctx.fillText(p.department || '', cx, nextY);
 
     ctx.fillStyle = '#b91c1c';
-    ctx.font = `bold ${Math.round(28 * scale)}px Arial, sans-serif`;
-    ctx.fillText(`ID: ${p.staffNo || 'PER-001'}  ·  Kan: ${p.blood || 'A Rh (+)'}`, cx, margin + Math.round(790 * scale));
+    ctx.font = `bold ${Math.round(26 * scale)}px ${CJK_ARABIC_FONT}`;
+    ctx.fillText(`ID: ${p.staffNo || 'PER-001'}  ·  🩸 ${p.blood || 'A Rh (+)'}`, cx, margin + Math.round(870 * scale));
 
     ctx.fillStyle = br.accent || '#e7b52e';
     ctx.fillRect(margin, margin + h - Math.round(92 * scale), w, Math.round(92 * scale));
     ctx.fillStyle = '#0f172a';
-    ctx.font = `bold ${Math.round(32 * scale)}px Arial, sans-serif`;
+    ctx.font = `bold ${Math.round(30 * scale)}px ${CJK_ARABIC_FONT}`;
     ctx.fillText(p.roleBadge || 'PERSONEL', cx, margin + h - Math.round(35 * scale));
 
     if (highDpiBleed) {
@@ -1054,7 +1628,7 @@
     canvas.toBlob(blob => {
       if (!blob) return;
       download(`awosign-badge-${p.staffNo || 'staff'}-${highDpiBleed ? '600dpi-kroslu' : '300ppi'}.png`, blob, 'image/png');
-      setStatus(highDpiBleed ? '600 DPI Kroslu PVC Yaka Kartı PNG indirildi.' : '300 PPI Yaka Kartı PNG indirildi.');
+      setStatus(highDpiBleed ? '600 DPI PVC ID Badge PNG exported.' : '300 PPI ID Badge PNG exported.');
     }, 'image/png');
   }
 
@@ -1100,6 +1674,7 @@
       host.id = 'as-print-host';
       document.body.appendChild(host);
     }
+    host.setAttribute('data-card-dir', getLangDict().dir);
     host.style.setProperty('--brand', val('brand') || '#172e49');
     host.style.setProperty('--accent', val('accent') || '#e7b52e');
     return host;
@@ -1218,18 +1793,19 @@
 
   function buildAllBillingPlainText() {
     const br = workspace.brand;
+    const dict = getLangDict();
     const lines = [
-      '🏢 ' + (br.company || ''),
-      br.taxOffice || br.taxId ? `Vergi Dairesi / VKN: ${br.taxOffice || '-'} / ${br.taxId || '-'}` : '',
-      br.mersis ? `MERSİS: ${br.mersis}` : '',
-      br.kep ? `KEP: ${br.kep}` : '',
-      br.address ? `Adres: ${br.address}` : '',
+      '🏢 ' + (br.company || '') + (br.companyAlt ? ' (' + br.companyAlt + ')' : ''),
+      br.taxOffice || br.taxId ? `${dict.taxOffice} / ${dict.taxId}: ${br.taxOffice || '-'} / ${br.taxId || '-'}` : '',
+      br.mersis ? `${dict.mersis}: ${br.mersis}` : '',
+      br.kep ? `${dict.kep}: ${br.kep}` : '',
+      br.address ? `${dict.address}: ${br.address}` : '',
       ''
     ].filter(Boolean);
 
     (workspace.banks || []).forEach(b => {
-      lines.push(`🏦 ${b.bank || 'Banka'} (${b.currency || 'TRY'}) — ${b.branch || ''}`);
-      lines.push(`Hesap Sahibi: ${b.holder || br.company}`);
+      lines.push(`🏦 ${b.bank || 'Bank'} (${b.currency || 'TRY'}) — ${b.branch || ''}`);
+      lines.push(`${dict.accountHolder}: ${b.holder || br.company}`);
       lines.push(`IBAN: ${formatIban(b.iban)}`);
       if (b.swift) lines.push(`SWIFT: ${b.swift}`);
       lines.push('');
@@ -1278,6 +1854,46 @@
 
   loadWorkspaceIntoForm();
 
+  // Bind 1-Click Global Language & Bilingual Preset Buttons
+  root.querySelectorAll('.as-lang-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-preset');
+      const preset = GLOBAL_CARD_PRESETS[key];
+      if (!preset) return;
+      if ($('language')) $('language').value = preset.language;
+      if ($('company')) $('company').value = preset.company;
+      if ($('companyAlt')) $('companyAlt').value = preset.companyAlt || '';
+      if ($('address')) $('address').value = preset.address;
+      if ($('emergency')) $('emergency').value = preset.emergency;
+      if ($('badgeRules')) $('badgeRules').value = preset.badgeRules;
+      if ($('taxOffice')) $('taxOffice').value = preset.taxOffice;
+      if ($('person')) $('person').value = preset.person;
+      if ($('personAlt')) $('personAlt').value = preset.personAlt || '';
+      if ($('job')) $('job').value = preset.job;
+      if ($('jobAlt')) $('jobAlt').value = preset.jobAlt || '';
+      if ($('department')) $('department').value = preset.department;
+
+      // Also ensure roleBadge option exists or set custom value
+      if ($('roleBadge')) {
+        let foundOpt = Array.from($('roleBadge').options).find(o => o.value === preset.roleBadge);
+        if (!foundOpt) {
+          const customOpt = document.createElement('option');
+          customOpt.value = preset.roleBadge;
+          customOpt.textContent = preset.roleBadge;
+          $('roleBadge').appendChild(customOpt);
+        }
+        $('roleBadge').value = preset.roleBadge;
+      }
+
+      applyLanguageText();
+      syncFormToWorkspace();
+      rebuildProfileSelect();
+      renderBankAccountsEditor();
+      render();
+      setStatus('🌍 ' + btn.textContent + ' — Çok dilli kartvizit, yaka kartı, imza ve IBAN şablonu yüklendi!');
+    });
+  });
+
   root.querySelectorAll('input,textarea,select').forEach(el => {
     if (['profileSelect', 'loadProject', 'logoFile', 'staffPhotoFile', 'csvStaffImport'].includes(el.id)) return;
     el.addEventListener('input', render);
@@ -1296,11 +1912,7 @@
       workspace.activeProfileId = e.target.value;
       loadWorkspaceIntoForm();
       render();
-      setStatus(
-        val('language') === 'en'
-          ? 'Switched to profile: ' + val('person')
-          : 'Aktif personel değiştirildi: ' + val('person')
-      );
+      setStatus('Profile: ' + val('person'));
     };
   }
 
@@ -1311,8 +1923,10 @@
       const count = workspace.profiles.length + 1;
       workspace.profiles.push({
         id: newId,
-        person: val('language') === 'en' ? 'New Staff #' + count : 'Yeni Personel #' + count,
-        job: val('language') === 'en' ? 'Team Member' : 'Uzman / Yetkili',
+        person: val('language') === 'tr' ? 'Yeni Personel #' + count : 'New Staff #' + count,
+        personAlt: '',
+        job: val('language') === 'tr' ? 'Uzman / Yetkili' : 'Team Member',
+        jobAlt: '',
         department: 'Operasyon & Saha',
         staffNo: 'PER-2026-00' + count,
         blood: '0 Rh (+)',
@@ -1331,7 +1945,7 @@
       workspace.activeProfileId = newId;
       loadWorkspaceIntoForm();
       render();
-      setStatus(val('language') === 'en' ? 'New staff profile added.' : 'Yeni personel profili oluşturuldu.');
+      setStatus(val('language') === 'tr' ? 'Yeni personel profili oluşturuldu.' : 'New staff profile added.');
     };
   }
 
@@ -1342,7 +1956,7 @@
       workspace.activeProfileId = workspace.profiles[0].id;
       loadWorkspaceIntoForm();
       render();
-      setStatus(val('language') === 'en' ? 'Staff profile deleted.' : 'Personel profili silindi.');
+      setStatus(val('language') === 'tr' ? 'Personel profili silindi.' : 'Staff profile deleted.');
     };
   }
 
@@ -1350,18 +1964,25 @@
     $('csvStaffImport').onchange = async e => {
       const f = e.target.files[0];
       if (!f) return;
+      if (f.size > 1048576) {
+        setStatus('CSV max 1 MB.');
+        e.target.value = '';
+        return;
+      }
       try {
         const text = await f.text();
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const lines = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 151);
         let added = 0;
         lines.forEach((line, idx) => {
-          const parts = line.split(/[;,]/).map(s => s.replace(/^"|"$/g, '').trim());
+          const parts = line.split(/[;,]/).map(sanitizeCsvCell);
           if (idx === 0 && /ad|name|personel/i.test(parts[0] || '')) return;
           if (!parts[0]) return;
           workspace.profiles.push({
             id: 'prof_csv_' + Date.now().toString(36) + '_' + idx,
             person: parts[0] || 'Personel',
+            personAlt: '',
             job: parts[1] || 'Uzman',
+            jobAlt: '',
             department: parts[2] || 'Genel Müdürlük',
             staffNo: parts[3] || 'PER-' + (100 + idx),
             blood: parts[4] || 'A Rh (+)',
@@ -1369,6 +1990,7 @@
             phone: parts[6] || '',
             email: parts[7] || '',
             photo: '',
+            photoUrl: '',
             qrMode: 'url',
             qrUrl: '',
             social: {}
@@ -1379,12 +2001,37 @@
           workspace.activeProfileId = workspace.profiles[workspace.profiles.length - 1].id;
           loadWorkspaceIntoForm();
           render();
-          setStatus(`CSV dosyasından ${added} personel profili ve yaka kartı içe aktarıldı.`);
+          setStatus(`CSV: ${added} profiles imported.`);
         }
       } catch (_err) {
-        setStatus('CSV dosyası okunamadı.');
+        setStatus('CSV read error.');
       }
       e.target.value = '';
+    };
+  }
+
+  if ($('pickWpMediaPhoto')) {
+    $('pickWpMediaPhoto').onclick = () => {
+      if (typeof window.wp !== 'undefined' && window.wp && window.wp.media) {
+        const frame = window.wp.media({
+          title: 'Select Staff Portrait Photo',
+          multiple: false,
+          library: { type: 'image' }
+        });
+        frame.on('select', () => {
+          const attachment = frame.state().get('selection').first().toJSON();
+          if (attachment && attachment.url) {
+            const cur = getActiveProfile();
+            if (cur) cur.photoUrl = attachment.url;
+            if ($('photoUrl')) $('photoUrl').value = attachment.url;
+            render();
+            setStatus('Staff portrait selected from Media Library.');
+          }
+        });
+        frame.open();
+      } else {
+        setStatus('WP Media Library is available inside WordPress Admin.');
+      }
     };
   }
 
@@ -1393,7 +2040,7 @@
       const f = e.target.files[0];
       if (!f) return;
       if (!['image/png', 'image/jpeg'].includes(f.type) || f.size > 3e6) {
-        setStatus('Personel fotoğrafı için en çok 3 MB PNG/JPG seçin.');
+        setStatus('Max 3 MB PNG/JPG.');
         return;
       }
       const r = new FileReader();
@@ -1401,7 +2048,7 @@
         const cur = getActiveProfile();
         if (cur) cur.photo = r.result;
         render();
-        setStatus('Personel vesikalık fotoğrafı güncellendi.');
+        setStatus('Photo updated.');
       };
       r.readAsDataURL(f);
     };
@@ -1410,10 +2057,14 @@
   if ($('clearStaffPhoto')) {
     $('clearStaffPhoto').onclick = () => {
       const cur = getActiveProfile();
-      if (cur) cur.photo = '';
+      if (cur) {
+        cur.photo = '';
+        cur.photoUrl = '';
+      }
       if ($('staffPhotoFile')) $('staffPhotoFile').value = '';
+      if ($('photoUrl')) $('photoUrl').value = '';
       render();
-      setStatus('Personel fotoğrafı kaldırıldı (Baş harf avatar aktif).');
+      setStatus('Photo cleared.');
     };
   }
 
@@ -1425,13 +2076,13 @@
         holder: val('company') || 'Example Studio A.Ş.',
         bank: 'Yeni Banka Hesabı',
         branch: 'Merkez Şube',
-        iban: 'TR000000000000000000000000',
+        iban: 'TR330006100519786457841326',
         currency: 'TRY',
         swift: ''
       });
       renderBankAccountsEditor();
       render();
-      setStatus('Yeni banka / IBAN hesabı eklendi.');
+      setStatus('Bank / IBAN added.');
     };
   }
 
@@ -1440,7 +2091,7 @@
       const code = $('shortcodeDisplay') ? $('shortcodeDisplay').value : '[awosign]';
       try {
         await navigator.clipboard.writeText(code);
-        setStatus(val('language') === 'en' ? 'Shortcode copied: ' + code : 'Kısa kod kopyalandı: ' + code);
+        setStatus(getLangDict().copied + code);
       } catch (_e) {
         if ($('shortcodeDisplay')) $('shortcodeDisplay').select();
         setStatus(code);
@@ -1452,7 +2103,7 @@
     $('pickWpMediaLogo').onclick = () => {
       if (typeof window.wp !== 'undefined' && window.wp && window.wp.media) {
         const frame = window.wp.media({
-          title: val('language') === 'en' ? 'Select Company Logo' : 'Şirket Logosu Seçin',
+          title: 'Select Company Logo',
           multiple: false,
           library: { type: 'image' }
         });
@@ -1461,16 +2112,12 @@
           if (attachment && attachment.url) {
             if ($('logoUrl')) $('logoUrl').value = attachment.url;
             render();
-            setStatus(val('language') === 'en' ? 'Media library logo selected.' : 'Medya kütüphanesi logosu seçildi.');
+            setStatus('Media library logo selected.');
           }
         });
         frame.open();
       } else {
-        setStatus(
-          val('language') === 'en'
-            ? 'WP Media Library is available inside WordPress admin. Paste any image URL in the field.'
-            : 'WP Medya Kütüphanesi WordPress yönetim panelinde aktif olur. Kutuya doğrudan görsel URL yapıştırabilirsiniz.'
-        );
+        setStatus('Paste any image URL in the field.');
       }
     };
   }
@@ -1478,8 +2125,8 @@
   if ($('shareWhatsapp')) {
     $('shareWhatsapp').onclick = () => {
       const text = [
-        '📇 *' + val('person') + '*',
-        val('job') + (val('company') ? ' · ' + val('company') : ''),
+        '📇 *' + val('person') + (val('personAlt') ? ' (' + val('personAlt') + ')' : '') + '*',
+        val('job') + (val('jobAlt') ? ' / ' + val('jobAlt') : '') + (val('company') ? ' · ' + val('company') : ''),
         val('phone') ? '📞 ' + val('phone') : '',
         val('email') ? '✉️ ' + val('email') : '',
         val('website') ? '🌐 ' + val('website') : '',
@@ -1496,7 +2143,7 @@
       syncFormToWorkspace();
       if (typeof window.awosignWpConfig === 'object' && window.awosignWpConfig && window.awosignWpConfig.ajaxUrl) {
         try {
-          setStatus(val('language') === 'en' ? 'Saving to WordPress...' : 'WordPress veritabanına kaydediliyor...');
+          setStatus('Saving to WordPress...');
           const body = new URLSearchParams();
           body.set('action', 'awosign_save_workspace');
           body.set('nonce', window.awosignWpConfig.nonce || '');
@@ -1508,27 +2155,15 @@
           });
           const json = await res.json();
           if (json && json.success) {
-            setStatus(
-              val('language') === 'en'
-                ? 'Saved to WordPress database (' + workspace.profiles.length + ' profiles, ' + workspace.banks.length + ' banks).'
-                : 'WordPress veritabanına kaydedildi (' + workspace.profiles.length + ' personel, ' + workspace.banks.length + ' banka).'
-            );
+            setStatus('Saved to WordPress database (' + workspace.profiles.length + ' profiles).');
           } else {
             throw new Error((json && json.data && json.data.message) || 'Save error');
           }
         } catch (err) {
-          setStatus(
-            val('language') === 'en'
-              ? 'WordPress save failed: ' + err.message
-              : 'WordPress kaydı başarısız: ' + err.message
-          );
+          setStatus('WordPress save failed: ' + err.message);
         }
       } else {
-        setStatus(
-          val('language') === 'en'
-            ? 'Saved in browser storage (Preview mode). In WordPress this saves to wp_options.'
-            : 'Tarayıcı belleğine kaydedildi (Önizleme modu). WordPress içinde wp_options veritabanına kaydedilir.'
-        );
+        setStatus('Saved in browser storage (Preview mode).');
       }
     };
   }
@@ -1554,7 +2189,7 @@
           logo = wpLogo;
         }
         render();
-        setStatus(val('language') === 'en' ? 'WordPress site logo loaded.' : 'WordPress site logosu yüklendi.');
+        setStatus('WordPress site logo loaded.');
         return;
       }
       const comp = val('company') || 'AWO';
@@ -1568,21 +2203,17 @@
       ctx.roundRect(10, 15, 110, 110, 22);
       ctx.fill();
       ctx.fillStyle = val('brand') || '#172e49';
-      ctx.font = 'bold 50px Arial, sans-serif';
+      ctx.font = `bold 46px ${CJK_ARABIC_FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(initials, 65, 72);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 34px Arial, sans-serif';
+      ctx.font = `bold 30px ${CJK_ARABIC_FONT}`;
       ctx.textAlign = 'left';
       ctx.fillText(comp.slice(0, 14), 138, 72);
       logo = c.toDataURL('image/png');
       render();
-      setStatus(
-        val('language') === 'en'
-          ? 'Generated company emblem logo.'
-          : 'Kurumsal amblem logosu otomatik oluşturuldu.'
-      );
+      setStatus('Generated company emblem logo.');
     };
   }
 
@@ -1590,27 +2221,49 @@
     const f = e.target.files[0];
     if (!f) return;
     if (!['image/png', 'image/jpeg'].includes(f.type) || f.size > 3e6) {
-      setStatus(val('language') === 'en' ? 'Choose PNG/JPG up to 3 MB.' : 'En çok 3 MB PNG veya JPG seçin.');
+      setStatus('Choose PNG/JPG up to 3 MB.');
       return;
     }
     const r = new FileReader();
     r.onload = () => {
       logo = r.result;
       render();
-      setStatus(val('language') === 'en' ? 'Logo updated.' : 'Logo güncellendi.');
+      setStatus('Logo updated.');
     };
     r.readAsDataURL(f);
   });
 
-  root.querySelectorAll('[data-tab]').forEach(b => {
-    b.onclick = () => {
-      active = b.dataset.tab;
-      root.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === b));
-      ['Signature', 'Digital', 'Print', 'Badge', 'Billing'].forEach(t => {
-        if ($('view' + t)) $('view' + t).classList.toggle('hidden', t !== active);
-      });
-    };
+  const tabButtons = Array.from(root.querySelectorAll('[data-tab]'));
+  function activateStudioTab(b) {
+    if (!b) return;
+    active = b.dataset.tab;
+    tabButtons.forEach(x => {
+      const isAct = x === b;
+      x.classList.toggle('active', isAct);
+      x.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    ['Signature', 'Digital', 'Print', 'Badge', 'Billing'].forEach(t => {
+      if ($('view' + t)) $('view' + t).classList.toggle('hidden', t !== active);
+    });
+  }
+  tabButtons.forEach((b, idx) => {
+    b.onclick = () => activateStudioTab(b);
+    b.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : tabButtons.length - 1)) % tabButtons.length;
+        tabButtons[nextIdx].focus();
+        activateStudioTab(tabButtons[nextIdx]);
+      }
+    });
   });
+
+  if ($('uiLanguage')) {
+    $('uiLanguage').onchange = () => {
+      applyLanguageText();
+      syncFormToWorkspace();
+    };
+  }
 
   $('language').onchange = () => {
     applyLanguageText();
@@ -1636,7 +2289,7 @@
     $('copyAllBillingTextBtn').onclick = async () => {
       try {
         await navigator.clipboard.writeText(buildAllBillingPlainText());
-        setStatus('Tüm fatura künyesi ve banka IBAN bilgileri panoya kopyalandı.');
+        setStatus(getLangDict().copied + 'IBAN & Tax Info');
       } catch (_e) {}
     };
   }
@@ -1652,11 +2305,7 @@
       const bBlob = await renderPrintFaceToPngBlob('back', true);
       if (fBlob) download('awosign-on-yuz-600dpi-kroslu.png', fBlob, 'image/png');
       if (bBlob) download('awosign-arka-yuz-600dpi-kroslu.png', bBlob, 'image/png');
-      setStatus(
-        val('language') === 'en'
-          ? 'Exported 600 DPI Front & Back PNGs with 3 mm bleed & crop marks.'
-          : 'Ön ve arka yüz 600 DPI matbaa PNG kalıpları (3 mm taşma + kroslu) indirildi.'
-      );
+      setStatus('Exported 600 DPI Front & Back PNGs with 3 mm bleed & crop marks.');
     };
   }
 
@@ -1666,11 +2315,7 @@
       const bBlob = await renderPrintFaceToPngBlob('back', false);
       if (fBlob) download('awosign-on-yuz-300ppi.png', fBlob, 'image/png');
       if (bBlob) download('awosign-arka-yuz-300ppi.png', bBlob, 'image/png');
-      setStatus(
-        val('language') === 'en'
-          ? 'Exported 300 PPI Front & Back PNG cards.'
-          : 'Ön ve arka yüz 300 PPI PNG kartvizitler indirildi.'
-      );
+      setStatus('Exported 300 PPI Front & Back PNG cards.');
     };
   }
 
@@ -1678,11 +2323,7 @@
     $('downloadDigitalPng').onclick = async () => {
       const bBlob = await renderPrintFaceToPngBlob('back', false);
       if (bBlob) download('awosign-dijital-kart.png', bBlob, 'image/png');
-      setStatus(
-        val('language') === 'en'
-          ? 'Digital business card PNG downloaded.'
-          : 'Dijital kartvizit PNG olarak indirildi.'
-      );
+      setStatus('Digital business card PNG downloaded.');
     };
   }
 
@@ -1694,7 +2335,7 @@
         '</body></html>',
       'text/html;charset=utf-8'
     );
-    setStatus(val('language') === 'en' ? 'Signature HTML downloaded.' : 'İmza HTML dosyası indirildi.');
+    setStatus('Signature HTML downloaded.');
   };
 
   $('copySig').onclick = async () => {
@@ -1705,20 +2346,16 @@
           'text/plain': new Blob([$('sig').innerText], { type: 'text/plain' })
         })
       ]);
-      setStatus(val('language') === 'en' ? 'Signature copied to clipboard.' : 'E-posta imzası panoya kopyalandı.');
+      setStatus('Signature copied to clipboard.');
     } catch {
-      setStatus(
-        val('language') === 'en'
-          ? 'Clipboard blocked. Use Download HTML.'
-          : 'Kopyalama engellendi. HTML indir seçeneğini kullanın.'
-      );
+      setStatus('Clipboard blocked. Use Download HTML.');
     }
   };
 
   $('saveProject').onclick = () => {
     syncFormToWorkspace();
     download('awosign-workspace.json', JSON.stringify(workspace, null, 2), 'application/json');
-    setStatus(val('language') === 'en' ? 'Workspace JSON downloaded.' : 'Tüm çalışma alanı JSON olarak indirildi.');
+    setStatus('Workspace JSON downloaded.');
   };
 
   $('loadProject').onchange = async e => {
@@ -1734,9 +2371,9 @@
       }
       loadWorkspaceIntoForm();
       render();
-      setStatus(val('language') === 'en' ? 'Workspace loaded.' : 'Çalışma alanı yüklendi.');
+      setStatus('Workspace loaded.');
     } catch {
-      setStatus(val('language') === 'en' ? 'Invalid AwoSign JSON file.' : 'Geçersiz AwoSign proje dosyası.');
+      setStatus('Invalid AwoSign JSON file.');
     }
     e.target.value = '';
   };
