@@ -2,9 +2,9 @@
 Contributors: awoscan
 Tags: email signature, vcard, business card, id badge, iban
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-**AwoSign 2.1 Global** is an all-in-one corporate identity, staff credential, and billing card studio for WordPress with native support for **10 Global Languages (`TR`, `EN`, `中文 Chinese`, `العربية Arabic RTL`, `DE`, `RU`, `ES`, `FR`, `日本語 Japanese`, `한국어 Korean`)** and **Bilingual (Dual-Language) Business Cards**. Enter your company branding and staff list once, and generate **5 professional outputs** directly inside `WP Admin -> AwoSign` with zero external API dependencies:
+**AwoSign 2.2 Global** is an all-in-one corporate identity, staff credential, and billing card studio for WordPress with native support for **10 Global Languages (`TR`, `EN`, `中文 Chinese`, `العربية Arabic RTL`, `DE`, `RU`, `ES`, `FR`, `日本語 Japanese`, `한국어 Korean`)** and **Bilingual (Dual-Language) Business Cards**. Enter your company branding and staff list once, and generate **5 professional outputs** directly inside `WP Admin -> AwoSign`:
 
 * **1. Multi-Template HTML Email Signatures (600 px):** Switch between **Classic Left Logo**, **Modern Compact Bar**, and **Corporate Header Banner + QR** table layouts compatible with Gmail, Outlook, and Apple Mail.
 * **2. Digital Business Card & UTF-8 vCard 3.0 (`540 px` & `[awosign]`):** Share interactive digital contact cards with one-click `.vcf` contact download, high-resolution PNG export, and WhatsApp sharing.
@@ -31,6 +31,18 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * **100% Local QR & Canvas Engine:** AwoSign makes **zero automatic external HTTP requests**. QR codes are generated locally in the browser using the bundled MIT-licensed `qrcode-generator` library (`assets/qrcode.js`) with full UTF-8 multibyte encoding.
 * **Privacy-by-Default Staff ID Badges (`[awobadge]`):** Sensitive health information (**Blood Type**) and personal phone numbers are **masked/hidden by default** on public `[awobadge]` shortcodes unless an administrator explicitly passes `show_blood="1"` or `show_phone="1"`.
 * **WordPress Core Privacy Tools Integration:** Integrates with `Tools -> Export Personal Data` and `Tools -> Erase Personal Data` (`wp_privacy_personal_data_exporters` and `wp_privacy_personal_data_erasers`) so staff profiles can be exported or erased by email address.
+
+= Free vs. PRO Edition =
+
+* **AwoSign Free (Included 100% Locally):** 1 Staff Profile, 1 Bank / IBAN Account, Turkish & English card outputs, 300 PPI Standard PNG export, UTF-8 vCard 3.0 (`.vcf`), 3 HTML Email Signature templates, and `[awosign]`, `[awobadge]`, `[awocard]` shortcodes.
+* **AwoSign PRO & AWO Suite Master PRO (Optional Upgrade):** Unlimited staff profiles, CSV bulk staff import, 10 Global Languages (`Chinese 中文`, `Arabic العربية RTL`, `DE`, `RU`, `ES`, `FR`, `JA`, `KO`) + Bilingual trade fair cards, multi-currency Bank / IBAN wallet, **600 DPI Print-Shop Master PNGs** with 3 mm bleed and corner crop marks, and automatic **WooCommerce Bank Transfer (BACS)** thank-you page IBAN display. One Polar.sh PRO key also works across the companion Web & Desktop studio at `https://awosign.awoscan.com`.
+
+== External Services ==
+
+* **100% Offline Default Operation:** By default in Free mode, AwoSign makes **zero external HTTP requests**. All QR codes and Canvas exports are generated locally in your browser.
+* **Optional AWO-Guard / Polar.sh PRO License Verification (`https://awosign.awoscan.com`):** Only when a site administrator explicitly enters a PRO license key and clicks **"Activate PRO"** inside `WP Admin -> AwoSign`, the plugin sends a one-time HTTPS POST request to `https://awosign.awoscan.com/api/license/activate` containing the license key, site domain, and company name/tax ID to issue a signed domain lease token.
+  * Service Provider: AwoScan / AwoSign Cloud Portal (`https://awosign.awoscan.com`) & Polar Software, Inc. (`https://polar.sh`)
+  * Terms & Privacy Policy: `https://awoscan.com/privacy` and `https://polar.sh/legal/privacy`
 
 == Installation ==
 
@@ -56,6 +68,11 @@ Paste `[awocard]` (or `[awosign type="billing"]`) into any page or post, or enab
 3. Print-shop studio with 85×55 mm cards (including Arabic RTL and Chinese/Bilingual support), vertical CR80 (54×86 mm) staff ID badges, and company IBAN cards.
 
 == Changelog ==
+
+= 2.2.0 =
+* **Free + PRO Tier Architecture & AWO-Guard v1.0 Licensing:** Added in-dashboard Polar.sh PRO license activation (`AWO-SIGN-...` and `AWO-SUITE-...` Master Bundle support) with domain lease verification and one-click domain unbinding.
+* **Cross-Platform Workspace Compatibility:** Synchronized schema with the companion Web, Desktop PWA, and Mobile Studio at `https://awosign.awoscan.com`.
+* **External Services Disclosure:** Documented optional PRO license activation endpoint in `readme.txt` per WordPress.org Plugin Directory guidelines while keeping all Free features 100% offline.
 
 = 2.1.0 =
 * **Global 10-Language & Bilingual Business Card Studio:** Added native card localization for **Turkish (`tr`), English (`en`), Chinese (`zh` 中文), Arabic (`ar` العربية with automatic Right-to-Left `RTL` layout), German (`de`), Russian (`ru`), Spanish (`es`), French (`fr`), Japanese (`ja` 日本語), and Korean (`ko` 한국어)**.

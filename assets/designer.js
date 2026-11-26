@@ -1,4 +1,4 @@
-/* AwoSign 2.1.0 Global — 10-Language (TR, EN, ZH, AR RTL, DE, RU, ES, FR, JA, KO) & Bilingual Corporate Identity Studio (GPL-2.0-or-later) */
+/* AwoSign 2.2.0 Global — 10-Language (TR, EN, ZH, AR RTL, DE, RU, ES, FR, JA, KO) & Bilingual Corporate Identity Studio (GPL-2.0-or-later) */
 (function () {
   "use strict";
 
@@ -1854,10 +1854,202 @@
 
   loadWorkspaceIntoForm();
 
+  // =========================================================================
+  // AWO-Guard v1.0 Polar.sh Free / PRO License Verification & Feature Gate
+  // =========================================================================
+  let licenseState = {
+    isPro: false,
+    plan: 'free',
+    maskedKey: '',
+    leaseToken: ''
+  };
+
+  if (typeof window.awosignWpConfig === 'object' && window.awosignWpConfig && window.awosignWpConfig.license) {
+    licenseState = Object.assign(licenseState, window.awosignWpConfig.license);
+  } else {
+    try {
+      const savedLease = JSON.parse(localStorage.getItem('awo_guard_lease_v1') || 'null');
+      if (savedLease && savedLease.leaseToken && String(savedLease.leaseToken).startsWith('awog1.')) {
+        licenseState = {
+          isPro: true,
+          plan: savedLease.plan || 'pro',
+          maskedKey: savedLease.maskedKey || 'AWO-PRO-****',
+          leaseToken: savedLease.leaseToken
+        };
+      }
+    } catch (_e) {}
+  }
+
+  function isProActive() {
+    return Boolean(licenseState && licenseState.isPro);
+  }
+
+  function refreshLicenseBarUI() {
+    const badge = $('asPlanBadge');
+    const desc = $('asPlanDesc');
+    const keyInput = $('asLicenseKeyInput');
+    const actBtn = $('asActivateLicenseBtn');
+    const deactBtn = $('asDeactivateLicenseBtn');
+    const buySingle = $('asBuySingleBtn');
+    const buyBundle = $('asBuyBundleBtn');
+    const isEn = val('uiLanguage') === 'en';
+
+    if (!badge) return;
+
+    if (isProActive()) {
+      badge.textContent =
+        licenseState.plan === 'suite_master'
+          ? '💎 AWO SUITE MASTER PRO AKTİF (' + (licenseState.maskedKey || 'DOĞRULANDI') + ')'
+          : '💎 AWOSIGN PRO AKTİF (' + (licenseState.maskedKey || 'DOĞRULANDI') + ')';
+      badge.style.background = 'rgba(16,185,129,0.22)';
+      badge.style.color = '#6ee7b7';
+      badge.style.borderColor = '#10b981';
+      if (desc) {
+        desc.textContent = isEn
+          ? 'All PRO features unlocked: Unlimited Staff & CSV, 10 Global Languages, Multi-IBAN, 600 DPI Bleed & WooCommerce BACS.'
+          : 'Tüm PRO özellikler açık: Sınırsız Personel & CSV, 10 Küresel Dil, Çoklu IBAN, 600 DPI Matbaa Kalıbı ve WooCommerce BACS.';
+      }
+      if (keyInput) keyInput.classList.add('hidden');
+      if (actBtn) actBtn.classList.add('hidden');
+      if (buySingle) buySingle.classList.add('hidden');
+      if (buyBundle && licenseState.plan === 'suite_master') buyBundle.classList.add('hidden');
+      if (deactBtn) deactBtn.classList.remove('hidden');
+    } else {
+      badge.textContent = isEn
+        ? 'FREE TIER (1 Profile · 1 IBAN · TR/EN · 300 PPI)'
+        : 'FREE SÜRÜM (1 Profil · 1 IBAN · TR/EN · 300 PPI)';
+      badge.style.background = 'rgba(231,181,46,0.2)';
+      badge.style.color = '#e7b52e';
+      badge.style.borderColor = '#e7b52e';
+      if (keyInput) keyInput.classList.remove('hidden');
+      if (actBtn) actBtn.classList.remove('hidden');
+      if (buySingle) buySingle.classList.remove('hidden');
+      if (buyBundle) buyBundle.classList.remove('hidden');
+      if (deactBtn) deactBtn.classList.add('hidden');
+    }
+  }
+
+  function showProUpgradeModal(titleTr, titleEn, reasonTr, reasonEn) {
+    const modal = $('asProModal');
+    if (!modal) return;
+    const isEn = val('uiLanguage') === 'en';
+    if ($('asProModalTitle')) $('asProModalTitle').textContent = isEn ? titleEn || titleTr : titleTr;
+    if ($('asProModalReason')) $('asProModalReason').textContent = isEn ? reasonEn || reasonTr : reasonTr;
+    modal.classList.remove('hidden');
+  }
+
+  if ($('asCloseProModalBtn')) {
+    $('asCloseProModalBtn').onclick = () => {
+      if ($('asProModal')) $('asProModal').classList.add('hidden');
+    };
+  }
+
+  async function handleLicenseActivation(rawKey) {
+    const key = String(rawKey || '').trim().toUpperCase();
+    if (key.length < 12) {
+      setStatus('Lütfen geçerli bir Polar PRO lisans anahtarı girin (AWO-SIGN-... veya AWO-SUITE-...).');
+      return;
+    }
+    setStatus('🔑 AWO-Guard v1.0 sunucusunda lisans doğrulanıyor...');
+    try {
+      if (typeof window.awosignWpConfig === 'object' && window.awosignWpConfig && window.awosignWpConfig.ajaxUrl) {
+        const body = new URLSearchParams();
+        body.set('action', 'awosign_activate_license');
+        body.set('nonce', window.awosignWpConfig.nonce || '');
+        body.set('licenseKey', key);
+        const res = await fetch(window.awosignWpConfig.ajaxUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body: body.toString()
+        });
+        const json = await res.json();
+        if (json && json.success && json.data && json.data.license) {
+          licenseState = Object.assign(licenseState, json.data.license);
+          refreshLicenseBarUI();
+          if ($('asProModal')) $('asProModal').classList.add('hidden');
+          setStatus('💎 ' + (json.data.message || 'PRO Lisans başarıyla etkinleştirildi!'));
+          render();
+          return;
+        }
+        throw new Error((json && json.data && json.data.message) || 'Lisans doğrulanamadı.');
+      } else {
+        const res = await fetch('https://awosign.awoscan.com/api/license/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            licenseKey: key,
+            domain: window.location.hostname || 'localhost',
+            channel: 'web',
+            pluginSlug: 'awosign',
+            companyName: val('company') || '',
+            taxId: val('taxId') || ''
+          })
+        });
+        const data = await res.json();
+        if (data && data.valid && data.leaseToken) {
+          const masked = key.slice(0, 9) + '-****-' + key.slice(-4);
+          licenseState = { isPro: true, plan: data.plan || 'pro', maskedKey: masked, leaseToken: data.leaseToken };
+          localStorage.setItem('awo_guard_lease_v1', JSON.stringify(licenseState));
+          refreshLicenseBarUI();
+          if ($('asProModal')) $('asProModal').classList.add('hidden');
+          setStatus('💎 ' + (data.message || 'PRO Lisans etkinleştirildi!'));
+          render();
+          return;
+        }
+        throw new Error((data && data.message) || 'Lisans doğrulanamadı.');
+      }
+    } catch (err) {
+      setStatus('❌ Lisans Hatası: ' + err.message);
+    }
+  }
+
+  if ($('asActivateLicenseBtn')) {
+    $('asActivateLicenseBtn').onclick = () => handleLicenseActivation($('asLicenseKeyInput') ? $('asLicenseKeyInput').value : '');
+  }
+  if ($('asModalActivateBtn')) {
+    $('asModalActivateBtn').onclick = () => handleLicenseActivation($('asModalLicenseInput') ? $('asModalLicenseInput').value : '');
+  }
+  if ($('asDeactivateLicenseBtn')) {
+    $('asDeactivateLicenseBtn').onclick = async () => {
+      try {
+        if (typeof window.awosignWpConfig === 'object' && window.awosignWpConfig && window.awosignWpConfig.ajaxUrl) {
+          const body = new URLSearchParams();
+          body.set('action', 'awosign_deactivate_license');
+          body.set('nonce', window.awosignWpConfig.nonce || '');
+          const res = await fetch(window.awosignWpConfig.ajaxUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: body.toString()
+          });
+          const json = await res.json();
+          if (json && json.success && json.data && json.data.license) {
+            licenseState = Object.assign(licenseState, json.data.license);
+          }
+        } else {
+          localStorage.removeItem('awo_guard_lease_v1');
+          licenseState = { isPro: false, plan: 'free', maskedKey: '', leaseToken: '' };
+        }
+        refreshLicenseBarUI();
+        setStatus('🔓 PRO lisans kilidi bu siteden kaldırıldı.');
+      } catch (_e) {}
+    };
+  }
+
+  refreshLicenseBarUI();
+
   // Bind 1-Click Global Language & Bilingual Preset Buttons
   root.querySelectorAll('.as-lang-preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-preset');
+      if (!isProActive() && key !== 'tr' && key !== 'en') {
+        showProUpgradeModal(
+          '🌍 10 Küresel Dil & Çift Dilli Fuar Kartvizitleri (PRO)',
+          '🌍 10 Global Languages & Bilingual Fair Cards (PRO)',
+          'Ücretsiz sürümde Türkçe ve İngilizce şablonlar dahildir. Çince (中文), Arapça (العربية RTL), Almanca, Rusça, Japonca, Korece ve Çift Dilli fuar şablonları için AwoSign PRO ($19/yıl) anahtarınızı etkinleştirin.',
+          'Free tier includes Turkish and English. Activate AwoSign PRO ($19/yr) for Chinese, Arabic RTL, German, Russian, Japanese, Korean, and Bilingual fair presets.'
+        );
+        return;
+      }
       const preset = GLOBAL_CARD_PRESETS[key];
       if (!preset) return;
       if ($('language')) $('language').value = preset.language;
@@ -1918,6 +2110,15 @@
 
   if ($('addProfile')) {
     $('addProfile').onclick = () => {
+      if (!isProActive() && workspace.profiles.length >= 1) {
+        showProUpgradeModal(
+          '👥 Çoklu Personel Profili & Ekip Yönetimi (PRO)',
+          '👥 Multi-Staff Profiles & Roster Management (PRO)',
+          'Ücretsiz sürümde 1 personel profili oluşturabilirsiniz. Şirketinizdeki tüm personeller için sınırsız kartvizit, yaka kartı ve e-posta imzası yönetmek için AwoSign PRO ($19/yıl) sürümüne geçin.',
+          'Free tier supports 1 staff profile. Upgrade to AwoSign PRO ($19/yr) to manage unlimited staff cards, ID badges, and signatures.'
+        );
+        return;
+      }
       syncFormToWorkspace();
       const newId = 'prof_' + Date.now().toString(36);
       const count = workspace.profiles.length + 1;
@@ -1961,6 +2162,17 @@
   }
 
   if ($('csvStaffImport')) {
+    $('csvStaffImport').onclick = e => {
+      if (!isProActive()) {
+        e.preventDefault();
+        showProUpgradeModal(
+          '📥 CSV ile Toplu Personel Yükleme (PRO)',
+          '📥 CSV Bulk Staff Roster Import (PRO)',
+          'Excel/CSV dosyasından tek tıkla 150 personele kadar yaka kartı ve kartvizit içe aktarma özelliği AwoSign PRO sürümünde aktiftir.',
+          'Bulk importing up to 150 staff profiles via CSV is available in AwoSign PRO.'
+        );
+      }
+    };
     $('csvStaffImport').onchange = async e => {
       const f = e.target.files[0];
       if (!f) return;
@@ -2071,6 +2283,15 @@
   if ($('addBankAccount')) {
     $('addBankAccount').onclick = () => {
       if (!Array.isArray(workspace.banks)) workspace.banks = [];
+      if (!isProActive() && workspace.banks.length >= 1) {
+        showProUpgradeModal(
+          '🏦 Çoklu Banka & 10 Döviz IBAN Cüzdanı (PRO)',
+          '🏦 Multi-Bank & 10-Currency IBAN Wallet (PRO)',
+          'Ücretsiz sürümde 1 banka/IBAN kartı ekleyebilirsiniz. USD, EUR, GBP, CNY, AED, SAR dahil çoklu banka ve döviz IBAN kartları için AwoSign PRO ($19/yıl) lisansınızı etkinleştirin.',
+          'Free tier includes 1 bank IBAN card. Activate AwoSign PRO ($19/yr) for unlimited multi-currency bank IBAN cards.'
+        );
+        return;
+      }
       workspace.banks.push({
         id: 'bank_' + Date.now().toString(36),
         holder: val('company') || 'Example Studio A.Ş.',
@@ -2266,11 +2487,36 @@
   }
 
   $('language').onchange = () => {
+    const selectedLang = val('language');
+    if (!isProActive() && selectedLang !== 'tr' && selectedLang !== 'en') {
+      $('language').value = 'tr';
+      showProUpgradeModal(
+        '🌍 10 Küresel Dil & Sağdan Sola (RTL) Kartvizit Motoru (PRO)',
+        '🌍 10 Global Languages & Arabic RTL Engine (PRO)',
+        'Ücretsiz sürümde Türkçe ve İngilizce çıktı desteği sunulmaktadır. Çince (中文), Arapça (العربية RTL), Almanca, Rusça, İspanyolca, Fransızca, Japonca ve Korece çıktılar için AwoSign PRO ($19/yıl) sürümüne yükseltin.',
+        'Free tier supports Turkish and English outputs. Upgrade to AwoSign PRO ($19/yr) for Chinese, Arabic RTL, German, Russian, Spanish, French, Japanese, and Korean.'
+      );
+      return;
+    }
     applyLanguageText();
     rebuildProfileSelect();
     renderBankAccountsEditor();
     render();
   };
+
+  if ($('wooBacsEnabled')) {
+    $('wooBacsEnabled').addEventListener('change', e => {
+      if (!isProActive() && e.target.checked) {
+        e.target.checked = false;
+        showProUpgradeModal(
+          '🛒 WooCommerce BACS Sipariş Sonu Otomatik QR IBAN (PRO)',
+          '🛒 WooCommerce BACS Checkout QR IBAN Cards (PRO)',
+          'WooCommerce Banka Havalesi / EFT sipariş teşekkür sayfasında müşterilerinize otomatik QR kodlu IBAN ve fatura künyesi gösterme özelliği AwoSign PRO sürümünde aktiftir.',
+          'Automatically displaying QR IBAN and invoice cards on the WooCommerce Bank Transfer (BACS) thank-you page requires AwoSign PRO.'
+        );
+      }
+    });
+  }
 
   $('theme').onchange = () => {
     applyTheme();
@@ -2281,7 +2527,20 @@
   $('print').onclick = printBusinessCards;
 
   if ($('printBadgesBtn')) $('printBadgesBtn').onclick = printStaffBadges;
-  if ($('downloadBadge600Png')) $('downloadBadge600Png').onclick = () => exportBadgeCanvasPng(true);
+  if ($('downloadBadge600Png')) {
+    $('downloadBadge600Png').onclick = () => {
+      if (!isProActive()) {
+        showProUpgradeModal(
+          '📐 600 DPI Kroslu & Taşma Paylı PVC Yaka Kartı Kalıbı (PRO)',
+          '📐 600 DPI Print-Shop PVC Badge Master (PRO)',
+          'Ücretsiz sürümde 300 PPI standart PNG indirebilirsiniz. Matbaa ve PVC kart yazıcıları için 600 DPI kroslu (kesim çizgili) yüksek çözünürlüklü kalıp çıktısı AwoSign PRO sürümünde aktiftir.',
+          'Free tier includes 300 PPI PNG export. Upgrade to AwoSign PRO for 600 DPI print-shop master PNGs with crop marks.'
+        );
+        return;
+      }
+      exportBadgeCanvasPng(true);
+    };
+  }
   if ($('downloadBadge300Png')) $('downloadBadge300Png').onclick = () => exportBadgeCanvasPng(false);
 
   if ($('printBillingA4Btn')) $('printBillingA4Btn').onclick = printBillingCardsA4;
@@ -2301,6 +2560,15 @@
 
   if ($('downloadPrintPng')) {
     $('downloadPrintPng').onclick = async () => {
+      if (!isProActive()) {
+        showProUpgradeModal(
+          '📐 600 DPI 3mm Taşma Paylı & Kroslu Matbaa Kalıbı (PRO)',
+          '📐 600 DPI Print-Shop Master with 3mm Bleed & Crop Marks (PRO)',
+          'Ücretsiz sürümde 300 PPI Standart PNG indirebilirsiniz. Profesyonel matbaa baskısı için 91×61 mm (3 mm taşma paylı + giyotin kroslu) 600 DPI kalıp çıktısı AwoSign PRO ($19/yıl) sürümünde aktiftir.',
+          'Free tier includes 300 PPI Standard PNG export. Upgrade to AwoSign PRO ($19/yr) for 600 DPI print-shop master PNGs with 3mm bleed and crop marks.'
+        );
+        return;
+      }
       const fBlob = await renderPrintFaceToPngBlob('front', true);
       const bBlob = await renderPrintFaceToPngBlob('back', true);
       if (fBlob) download('awosign-on-yuz-600dpi-kroslu.png', fBlob, 'image/png');

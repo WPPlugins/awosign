@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <div id="awosign-root" data-theme="auto" data-card-dir="ltr">
     <header>
         <div>
-            <h1>AwoSign <span style="color:#e7b52e">2.1.0 Global</span> — 10 Dilli Kurumsal Kimlik, İmza, Kartvizit (Çince/Arapça/RTL), Yaka Kartı &amp; IBAN Stüdyosu</h1>
+            <h1>AwoSign <span style="color:#e7b52e">2.2.0 Global</span> — 10 Dilli Kurumsal Kimlik, İmza, Kartvizit (Çince/Arapça/RTL), Yaka Kartı &amp; IBAN Stüdyosu</h1>
             <small data-tr="10 Dil (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Çift dilli kartvizit · 85×55 mm matbaa baskı · CR80 yaka kartı · Fatura &amp; IBAN kartları" data-en="10 Languages (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Bilingual business cards · 85×55 mm print · CR80 ID badge · Invoice &amp; IBAN cards">10 Dil (TR · EN · 中文 · العربية RTL · DE · RU · ES · FR · 日本語 · 한국어) · Çift dilli kartvizit · 85×55 mm matbaa baskı · CR80 yaka kartı · Fatura &amp; IBAN kartları</small>
         </div>
         <div class="two" style="min-width:460px;grid-template-columns:repeat(3,minmax(130px,1fr))">
@@ -20,14 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
                 <select id="language">
                     <option value="tr">🇹🇷 Türkçe</option>
                     <option value="en">🇬🇧 English</option>
-                    <option value="zh">🇨🇳 中文 (Çince · Chinese)</option>
-                    <option value="ar">🇸🇦 العربية (Arapça · Arabic RTL)</option>
-                    <option value="de">🇩🇪 Deutsch (Almanca)</option>
-                    <option value="ru">🇷🇺 Русский (Rusça)</option>
-                    <option value="es">🇪🇸 Español (İspanyolca)</option>
-                    <option value="fr">🇫🇷 Français (Fransızca)</option>
-                    <option value="ja">🇯🇵 日本語 (Japonca)</option>
-                    <option value="ko">🇰🇷 한국어 (Korece)</option>
+                    <option value="zh">🇨🇳 中文 (Çince · Chinese) ★ PRO</option>
+                    <option value="ar">🇸🇦 العربية (Arapça · Arabic RTL) ★ PRO</option>
+                    <option value="de">🇩🇪 Deutsch (Almanca) ★ PRO</option>
+                    <option value="ru">🇷🇺 Русский (Rusça) ★ PRO</option>
+                    <option value="es">🇪🇸 Español (İspanyolca) ★ PRO</option>
+                    <option value="fr">🇫🇷 Français (Fransızca) ★ PRO</option>
+                    <option value="ja">🇯🇵 日本語 (Japonca) ★ PRO</option>
+                    <option value="ko">🇰🇷 한국어 (Korece) ★ PRO</option>
                 </select>
             </div>
             <div>
@@ -40,6 +40,22 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             </div>
         </div>
     </header>
+
+    <!-- AWO-Guard v1.0 Polar.sh Free / PRO License Bar -->
+    <div id="asLicenseBar" style="margin:0 0 16px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#0f233a,#172e49);border:1px solid rgba(231,181,46,0.45);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#fff;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="asPlanBadge" style="background:rgba(231,181,46,0.2);color:#e7b52e;border:1px solid #e7b52e;padding:4px 10px;border-radius:999px;font-weight:800;font-size:11.5px;">FREE SÜRÜM (1 Profil · 1 IBAN · TR/EN · 300 PPI)</span>
+            <span id="asPlanDesc" style="font-size:12.5px;color:#cbd9ea;" data-tr="Sınırsız personel, 10 küresel dil (Çince/Arapça RTL), çoklu döviz IBAN, 600 DPI kroslu matbaa kalıbı ve WooCommerce BACS için PRO anahtarınızı girin." data-en="Enter your Polar PRO key for unlimited staff, 10 global languages, multi-currency IBAN, 600 DPI print bleed, and WooCommerce BACS.">Sınırsız personel, 10 küresel dil (Çince/Arapça RTL), çoklu döviz IBAN, 600 DPI kroslu matbaa kalıbı ve WooCommerce BACS için PRO anahtarınızı girin.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input id="asLicenseKeyInput" type="text" placeholder="AWO-SIGN-XXXX-XXXX veya AWO-SUITE-XXXX" style="width:240px;margin:0;padding:7px 11px;border-radius:7px;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.28);color:#fff;font-family:monospace;font-size:12px;">
+            <button type="button" id="asActivateLicenseBtn" style="background:#e7b52e;color:#0b1524;border:none;padding:7px 13px;border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;" data-tr="🔑 PRO Etkinleştir" data-en="🔑 Activate PRO">🔑 PRO Etkinleştir</button>
+            <button type="button" id="asDeactivateLicenseBtn" class="hidden" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);padding:7px 11px;border-radius:7px;font-weight:700;font-size:11.5px;cursor:pointer;" data-tr="🔓 Kilidi Kaldır" data-en="🔓 Unbind Domain">🔓 Kilidi Kaldır</button>
+            <a href="https://buy.polar.sh/polar_cl_Nj52muWJk4XEcSXXqbMfqJnBPL7STm3eDufzD0FQdR8" target="_blank" rel="noopener noreferrer" id="asBuySingleBtn" style="background:rgba(255,255,255,0.12);color:#fff;text-decoration:none;padding:7px 11px;border-radius:7px;font-weight:700;font-size:11.5px;border:1px solid rgba(255,255,255,0.2);" data-tr="⚡ AwoSign PRO ($19/Yıl)" data-en="⚡ Get AwoSign PRO ($19/yr)">⚡ AwoSign PRO ($19/Yıl)</a>
+            <a href="https://buy.polar.sh/polar_cl_OBPp6aT5pZPKqUeMHq4iEXzFwgOzCt7LJIZWh33d2m8" target="_blank" rel="noopener noreferrer" id="asBuyBundleBtn" style="background:rgba(16,185,129,0.18);color:#6ee7b7;text-decoration:none;padding:7px 11px;border-radius:7px;font-weight:800;font-size:11.5px;border:1px solid rgba(16,185,129,0.4);" data-tr="💎 21 Eklenti Master PRO ($99/Yıl)" data-en="💎 21-Plugin Master PRO ($99/yr)">💎 21 Eklenti Master PRO ($99/Yıl)</a>
+            <a href="https://awosign.awoscan.com" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;text-decoration:none;font-size:11.5px;font-weight:700;padding:4px 6px;" data-tr="🌐 Web/Masaüstü Stüdyo ↗" data-en="🌐 Web/Desktop Studio ↗">🌐 Web/Masaüstü Stüdyo ↗</a>
+        </div>
+    </div>
     <main>
         <section class="panel editor">
             <div class="as-staff-bar">
@@ -432,5 +448,28 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <p class="muted" data-tr="QR kodları cihazınızda çevrimdışı üretilir. [awosign], [awobadge] ve [awocard] kısa kodlarının tamamı bu eklenti tarafından otomatik desteklenir." data-en="QR codes are generated offline on your device. All [awosign], [awobadge], and [awocard] shortcodes are natively supported by this plugin.">QR kodları cihazınızda çevrimdışı üretilir. [awosign], [awobadge] ve [awocard] kısa kodlarının tamamı bu eklenti tarafından otomatik desteklenir.</p>
         </section>
     </main>
-    <p class="privacy" data-tr="Ücretsiz · Hesap veya API anahtarı gerekmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur." data-en="Free · No account or API key required · Data is stored only on your own WordPress site or exported JSON file.">Ücretsiz · Hesap veya API anahtarı gerekmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur.</p>
+    <p class="privacy" data-tr="Ücretsiz temel sürüm hesap gerektirmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur · İsteğe bağlı PRO lisans doğrulaması AWO-Guard (awosign.awoscan.com / Polar.sh) üzerinden yapılır." data-en="Free tier requires no account · Data is stored only on your own WordPress site or exported JSON file · Optional PRO license verification is powered by AWO-Guard (awosign.awoscan.com / Polar.sh).">Ücretsiz temel sürüm hesap gerektirmez · Veriler yalnız sizin WordPress sitenizde veya indirdiğiniz JSON dosyasında tutulur · İsteğe bağlı PRO lisans doğrulaması AWO-Guard (awosign.awoscan.com / Polar.sh) üzerinden yapılır.</p>
+
+    <!-- PRO Upgrade Modal -->
+    <div id="asProModal" class="hidden" style="position:fixed;inset:0;background:rgba(6,13,24,0.82);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;">
+        <div style="background:#0f2036;color:#fff;border:2px solid #e7b52e;border-radius:16px;max-width:540px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.55);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="background:rgba(231,181,46,0.2);color:#e7b52e;padding:4px 12px;border-radius:999px;font-weight:800;font-size:12px;">💎 AWOSIGN PRO ÖZELLİĞİ</span>
+                <button type="button" id="asCloseProModalBtn" style="background:transparent;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
+            </div>
+            <h3 id="asProModalTitle" style="margin:6px 0 10px;font-size:20px;color:#fff;">Bu Özellik AwoSign PRO Sürümünde Aktiftir</h3>
+            <p id="asProModalReason" style="color:#cbd9ea;font-size:13.5px;line-height:1.55;margin-bottom:16px;">Ücretsiz sürümde 1 Personel Profili, 1 Banka IBAN Hesabı, TR/EN Dil ve 300 PPI Standart çıktı sunulmaktadır. Sınırsız personel, CSV toplu aktarım, 10 küresel dil (Çince/Arapça RTL), 600 DPI kroslu matbaa kalıbı ve WooCommerce BACS için PRO lisansınızı etkinleştirin.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+                <a href="https://buy.polar.sh/polar_cl_Nj52muWJk4XEcSXXqbMfqJnBPL7STm3eDufzD0FQdR8" target="_blank" rel="noopener noreferrer" style="background:#e7b52e;color:#0b1524;text-decoration:none;padding:11px 14px;border-radius:9px;font-weight:800;font-size:13px;text-align:center;">⚡ AwoSign PRO Al ($19/Yıl)</a>
+                <a href="https://buy.polar.sh/polar_cl_OBPp6aT5pZPKqUeMHq4iEXzFwgOzCt7LJIZWh33d2m8" target="_blank" rel="noopener noreferrer" style="background:#10b981;color:#052e16;text-decoration:none;padding:11px 14px;border-radius:9px;font-weight:800;font-size:13px;text-align:center;">💎 21'li Master PRO ($99/Yıl)</a>
+            </div>
+            <div style="background:rgba(0,0,0,0.28);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);">
+                <label for="asModalLicenseInput" style="font-size:11.5px;color:#cbd9ea;display:block;margin-bottom:6px;">Zaten Polar.sh PRO anahtarınız var mı? Buradan etkinleştirin:</label>
+                <div style="display:flex;gap:8px;">
+                    <input id="asModalLicenseInput" type="text" placeholder="AWO-SIGN-XXXX-XXXX-XXXX" style="flex:1;margin:0;padding:8px 10px;border-radius:7px;border:1px solid rgba(255,255,255,0.25);background:#091423;color:#fff;font-family:monospace;">
+                    <button type="button" id="asModalActivateBtn" style="background:#e7b52e;color:#0b1524;border:none;padding:8px 14px;border-radius:7px;font-weight:800;cursor:pointer;">Etkinleştir</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

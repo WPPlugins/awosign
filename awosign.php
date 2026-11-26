@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AwoSign
  * Description: All-in-one corporate identity studio in 10 Global Languages (TR, EN, Chinese 中文, Arabic العربية RTL, DE, RU, ES, FR, JA, KO) + Bilingual Mode: multi-template email signatures, digital vCard cards, 85x55mm business cards, CR80 vertical staff ID badges, and company invoice & IBAN bank cards with WooCommerce BACS support.
- * Version: 2.1.0
+ * Version: 2.2.0
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * Author: AwoSign
@@ -15,9 +15,87 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'AWOSIGN_VERSION', '2.1.0' );
+define( 'AWOSIGN_VERSION', '2.2.0' );
 define( 'AWOSIGN_OPTION_KEY', 'awosign_workspace_data_v1' );
 define( 'AWOSIGN_BACKUP_OPTION_KEY', 'awosign_workspace_backup_prev' );
+define( 'AWOSIGN_LICENSE_OPTION_KEY', 'awosign_license_state_v1' );
+define( 'AWOSIGN_POLAR_SINGLE_CHECKOUT_URL', 'https://buy.polar.sh/polar_cl_Nj52muWJk4XEcSXXqbMfqJnBPL7STm3eDufzD0FQdR8' );
+define( 'AWOSIGN_POLAR_BUNDLE_CHECKOUT_URL', 'https://buy.polar.sh/polar_cl_OBPp6aT5pZPKqUeMHq4iEXzFwgOzCt7LJIZWh33d2m8' );
+define( 'AWOSIGN_GUARD_API_BASE', 'https://awosign.awoscan.com' );
+
+/**
+ * Retrieve and validate AWO-Guard v1.0 signed lease state for the current WordPress domain.
+ *
+ * @return array<string, mixed>
+ */
+function awosign_get_license_state() {
+    $host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+    $host = preg_replace( '/^www\./', '', $host );
+
+    $saved = get_option( AWOSIGN_LICENSE_OPTION_KEY, array() );
+    if ( ! is_array( $saved ) || empty( $saved['leaseToken'] ) ) {
+        $master = get_option( 'awo_suite_master_settings_v1', array() );
+        if ( is_array( $master ) && ! empty( $master['lease_token'] ) ) {
+            $saved = array(
+                'status'      => isset( $master['license_status'] ) ? (string) $master['license_status'] : 'pro_verified',
+                'plan'        => isset( $master['license_plan'] ) ? (string) $master['license_plan'] : 'pro',
+                'maskedKey'   => isset( $master['license_key_masked'] ) ? (string) $master['license_key_masked'] : '',
+                'leaseToken'  => (string) $master['lease_token'],
+                'boundDomain' => isset( $master['bound_domain'] ) ? (string) $master['bound_domain'] : $host,
+                'expiresAt'   => isset( $master['lease_expires_at'] ) ? (int) $master['lease_expires_at'] : 0,
+            );
+        }
+    }
+
+    $token  = isset( $saved['leaseToken'] ) ? (string) $saved['leaseToken'] : '';
+    $is_pro = false;
+    $plan   = isset( $saved['plan'] ) ? (string) $saved['plan'] : 'free';
+
+    if ( 0 === strpos( $token, 'awog1.' ) ) {
+        $parts = explode( '.', $token );
+        if ( 3 === count( $parts ) && strlen( $parts[2] ) >= 32 ) {
+            $b64     = strtr( $parts[1], '-_', '+/' );
+            $pad     = strlen( $b64 ) % 4;
+            if ( $pad > 0 ) {
+                $b64 .= str_repeat( '=', 4 - $pad );
+            }
+            $payload = json_decode( (string) base64_decode( $b64 ), true );
+            if ( is_array( $payload ) && ! empty( $payload['exp'] ) ) {
+                $grace_ms = 7 * 24 * 3600 * 1000;
+                $now_ms   = (int) round( microtime( true ) * 1000 );
+                $tok_dom  = isset( $payload['dom'] ) ? strtolower( preg_replace( '/^www\./', '', (string) $payload['dom'] ) ) : '';
+                $dom_ok   = ( empty( $tok_dom ) || $tok_dom === $host || 'localhost' === $host || '127.0.0.1' === $host );
+                if ( ( (int) $payload['exp'] + $grace_ms ) > $now_ms && $dom_ok ) {
+                    $is_pro = true;
+                    $plan   = isset( $payload['plan'] ) ? (string) $payload['plan'] : $plan;
+                }
+            }
+        }
+    }
+
+    return array(
+        'isPro'             => $is_pro,
+        'plan'              => $is_pro ? $plan : 'free',
+        'status'            => $is_pro ? 'pro_verified' : 'free',
+        'maskedKey'         => isset( $saved['maskedKey'] ) ? (string) $saved['maskedKey'] : '',
+        'leaseToken'        => $is_pro ? $token : '',
+        'boundDomain'       => $host,
+        'expiresAt'         => isset( $saved['expiresAt'] ) ? (int) $saved['expiresAt'] : 0,
+        'singleCheckoutUrl' => AWOSIGN_POLAR_SINGLE_CHECKOUT_URL,
+        'bundleCheckoutUrl' => AWOSIGN_POLAR_BUNDLE_CHECKOUT_URL,
+        'portalUrl'         => AWOSIGN_GUARD_API_BASE,
+    );
+}
+
+/**
+ * Helper to check whether AwoSign PRO is active on this WordPress installation.
+ *
+ * @return bool
+ */
+function awosign_is_pro_active() {
+    $lic = awosign_get_license_state();
+    return ! empty( $lic['isPro'] );
+}
 
 /**
  * Supported global card languages (v2.1.0 Global Multi-Language Edition).
@@ -204,6 +282,7 @@ function awosign_enqueue_assets( $hook ) {
             'siteName'    => sanitize_text_field( get_bloginfo( 'name' ) ),
             'siteUrl'     => esc_url_raw( home_url( '/' ) ),
             'workspace'   => awosign_get_workspace(),
+            'license'     => awosign_get_license_state(),
         )
     );
 }
@@ -385,6 +464,132 @@ function awosign_ajax_save_workspace() {
     );
 }
 add_action( 'wp_ajax_awosign_save_workspace', 'awosign_ajax_save_workspace' );
+
+/**
+ * Activate Polar.sh PRO License via AWO-Guard v1.0 Server (manage_options + Nonce protected).
+ */
+function awosign_ajax_activate_license() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error( array( 'message' => __( 'Unauthorized operation (manage_options required).', 'awosign' ) ), 403 );
+    }
+    check_ajax_referer( 'awosign_save_workspace_nonce', 'nonce' );
+
+    $raw_key = isset( $_POST['licenseKey'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_POST['licenseKey'] ) ) ) : '';
+    $raw_key = trim( $raw_key );
+    if ( strlen( $raw_key ) < 12 ) {
+        wp_send_json_error( array( 'message' => __( 'Geçerli bir Polar PRO lisans anahtarı giriniz (Örn: AWO-SIGN-... veya AWO-SUITE-...).', 'awosign' ) ), 400 );
+    }
+
+    $workspace = awosign_get_workspace();
+    $company   = isset( $workspace['brand']['company'] ) ? (string) $workspace['brand']['company'] : get_bloginfo( 'name' );
+    $tax_id    = isset( $workspace['brand']['taxId'] ) ? (string) $workspace['brand']['taxId'] : '';
+    $host      = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+    $host      = preg_replace( '/^www\./', '', $host );
+    $dev_hash  = substr( hash( 'sha256', 'wp|' . home_url() . '|' . get_bloginfo( 'name' ) ), 0, 32 );
+
+    $response = wp_remote_post(
+        AWOSIGN_GUARD_API_BASE . '/api/license/activate',
+        array(
+            'timeout' => 15,
+            'headers' => array(
+                'Content-Type' => 'application/json',
+                'Accept'       => 'application/json',
+            ),
+            'body'    => wp_json_encode(
+                array(
+                    'licenseKey'  => $raw_key,
+                    'domain'      => $host,
+                    'deviceHash'  => $dev_hash,
+                    'channel'     => 'wordpress',
+                    'pluginSlug'  => 'awosign',
+                    'companyName' => $company,
+                    'taxId'       => $tax_id,
+                )
+            ),
+        )
+    );
+
+    if ( is_wp_error( $response ) ) {
+        wp_send_json_error(
+            array(
+                'message' => sprintf(
+                    /* translators: %s: error message */
+                    __( 'Lisans doğrulama sunucusuna ulaşılamadı: %s', 'awosign' ),
+                    $response->get_error_message()
+                ),
+            ),
+            502
+        );
+    }
+
+    $body = json_decode( wp_remote_retrieve_body( $response ), true );
+    if ( ! is_array( $body ) || empty( $body['valid'] ) || empty( $body['leaseToken'] ) || 0 !== strpos( (string) $body['leaseToken'], 'awog1.' ) ) {
+        $err_msg = isset( $body['message'] ) ? sanitize_text_field( (string) $body['message'] ) : __( 'Lisans anahtarı doğrulanamadı veya başka bir alan adına kilitli.', 'awosign' );
+        wp_send_json_error( array( 'message' => $err_msg ), 403 );
+    }
+
+    $masked = substr( $raw_key, 0, 9 ) . '-****-' . substr( $raw_key, -4 );
+    $state  = array(
+        'status'      => 'pro_verified',
+        'plan'        => isset( $body['plan'] ) ? sanitize_text_field( (string) $body['plan'] ) : 'pro',
+        'maskedKey'   => $masked,
+        'leaseToken'  => sanitize_text_field( (string) $body['leaseToken'] ),
+        'boundDomain' => $host,
+        'deviceHash'  => $dev_hash,
+        'expiresAt'   => isset( $body['expiresAt'] ) ? (int) $body['expiresAt'] : ( ( time() + 72 * 3600 ) * 1000 ),
+        'updatedAt'   => current_time( 'mysql' ),
+    );
+
+    update_option( AWOSIGN_LICENSE_OPTION_KEY, $state, false );
+
+    // Also synchronize into AWO Suite Master Settings so sibling AWO plugins share the verified lease.
+    $master = get_option( 'awo_suite_master_settings_v1', array() );
+    if ( ! is_array( $master ) ) {
+        $master = array();
+    }
+    $master['license_key_masked'] = $masked;
+    $master['license_status']     = 'pro_verified';
+    $master['license_plan']       = $state['plan'];
+    $master['lease_token']        = $state['leaseToken'];
+    $master['lease_expires_at']   = $state['expiresAt'];
+    $master['bound_domain']       = $host;
+    $master['device_hash']        = $dev_hash;
+    update_option( 'awo_suite_master_settings_v1', $master, false );
+
+    wp_send_json_success(
+        array(
+            'message' => isset( $body['message'] ) ? sanitize_text_field( (string) $body['message'] ) : __( 'AWO-Guard PRO Lisansı bu WordPress alan adına başarıyla kilitlendi!', 'awosign' ),
+            'license' => awosign_get_license_state(),
+        )
+    );
+}
+add_action( 'wp_ajax_awosign_activate_license', 'awosign_ajax_activate_license' );
+
+/**
+ * Deactivate / Release Domain Lock for Polar.sh PRO License via AJAX.
+ */
+function awosign_ajax_deactivate_license() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_send_json_error( array( 'message' => __( 'Unauthorized operation (manage_options required).', 'awosign' ) ), 403 );
+    }
+    check_ajax_referer( 'awosign_save_workspace_nonce', 'nonce' );
+
+    delete_option( AWOSIGN_LICENSE_OPTION_KEY );
+    $master = get_option( 'awo_suite_master_settings_v1', array() );
+    if ( is_array( $master ) ) {
+        $master['license_status'] = 'free';
+        $master['lease_token']    = '';
+        update_option( 'awo_suite_master_settings_v1', $master, false );
+    }
+
+    wp_send_json_success(
+        array(
+            'message' => __( 'PRO lisans kilidi bu siteden kaldırıldı. Standart (Free) moda geçildi.', 'awosign' ),
+            'license' => awosign_get_license_state(),
+        )
+    );
+}
+add_action( 'wp_ajax_awosign_deactivate_license', 'awosign_ajax_deactivate_license' );
 
 /**
  * Render CR80 Vertical Staff ID Badge via Shortcode ([awosign type="badge" id="prof_1"] or [awobadge]).

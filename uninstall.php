@@ -10,4 +10,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'awosign_workspace_data_v1' );
 delete_option( 'awosign_workspace_backup_prev' );
+delete_option( 'awosign_license_state_v1' );
 
